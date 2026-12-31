@@ -8,18 +8,30 @@
   #startup, #intro { position: fixed; inset: 0; z-index: 2147483646; overflow: hidden }
   #intro {
     display: grid; place-items: center; background: black;
-    animation: irisReveal 240ms ease 720ms both;
+    animation: irisReveal 300ms ease 1280ms both;
   }
   #intro svg {
-    width: clamp(68px, 9vw, 88px); overflow: visible;
-    animation: irisTurn 760ms cubic-bezier(.2,.78,.24,1) both;
+    width: clamp(82px, 10vw, 104px); aspect-ratio: 1; overflow: visible;
+    animation: irisTurn 1050ms cubic-bezier(.28,.72,.24,1) both;
   }
-  #intro circle { transform-origin: center; animation: irisLight 440ms ease-out 200ms both }
+  #intro use {
+    transform-origin: 20px 20px;
+    animation: irisOpen 960ms cubic-bezier(.32,0,.18,1) both;
+  }
+  #intro circle {
+    transform-origin: center;
+    animation: irisLight 500ms ease-out 420ms both;
+  }
+  #intro.paused, #intro.paused * { animation-play-state: paused }
   @keyframes irisTurn {
-    from { opacity: 0; transform: scale(.66) rotate(-92deg) }
-    32% { opacity: 1 }
-    77% { transform: scale(1.045) rotate(3deg) }
+    from { transform: scale(.65) rotate(-128deg) }
+    78% { transform: scale(1.04) rotate(4deg) }
     to { transform: scale(1) rotate(0) }
+  }
+  @keyframes irisOpen {
+    from { transform: translate(2px, 6px) rotate(-18deg) }
+    64% { transform: translate(-1px, -2px) rotate(7deg) }
+    to { transform: translate(0) rotate(0) }
   }
   @keyframes irisLight {
     from { transform: scale(0) }
@@ -72,11 +84,11 @@
     @keyframes irisPulse { from { opacity: .46 } to { opacity: 1 } }
   }
   @media (prefers-reduced-motion: reduce) {
-    #intro, #intro svg, #intro circle { animation: none }
-    #intro { display: none }
+    #intro svg, #intro use, #intro circle { animation: none }
+    #intro { animation-duration: 0s; animation-delay: 750ms }
   }
 </style>
-  <script type="module" crossorigin src="/iris-lab/assets/index-CsMTWOSc.js"></script>
+  <script type="module" crossorigin src="/iris-lab/assets/index-CjaChZ4T.js"></script>
   <link rel="stylesheet" crossorigin href="/iris-lab/assets/index-CHD8VDFb.css">
 </head>
 <body>
@@ -101,14 +113,35 @@
       </defs>
       <g fill="url(#introLight)">
         <use href="#introBlade"/>
-        <use href="#introBlade" transform="rotate(60 20 20)"/>
-        <use href="#introBlade" transform="rotate(120 20 20)"/>
-        <use href="#introBlade" transform="rotate(180 20 20)"/>
-        <use href="#introBlade" transform="rotate(240 20 20)"/>
-        <use href="#introBlade" transform="rotate(300 20 20)"/>
+        <g transform="rotate(60 20 20)"><use href="#introBlade"/></g>
+        <g transform="rotate(120 20 20)"><use href="#introBlade"/></g>
+        <g transform="rotate(180 20 20)"><use href="#introBlade"/></g>
+        <g transform="rotate(240 20 20)"><use href="#introBlade"/></g>
+        <g transform="rotate(300 20 20)"><use href="#introBlade"/></g>
       </g>
       <circle cx="20" cy="20" r="4.3" fill="#fff7ee"/>
     </svg>
   </div>
+  <script>
+    // Count only visible frames, including when the page opens in a background tab.
+    (() => {
+      const intro = document.getElementById('intro')
+      let frame
+      function syncIntro() {
+        cancelAnimationFrame(frame)
+        intro.classList.add('paused')
+        if (!document.hidden) {
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => intro.classList.remove('paused'))
+          })
+        }
+      }
+      document.addEventListener('visibilitychange', syncIntro)
+      intro.addEventListener('animationend', (event) => {
+        if (event.target === intro) document.removeEventListener('visibilitychange', syncIntro)
+      })
+      syncIntro()
+    })()
+  </script>
 </body>
 </html>
