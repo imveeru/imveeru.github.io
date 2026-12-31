@@ -97,6 +97,27 @@ type Edit = { p: Params; match?: Match; layers: Layer[]; photo?: Photo }
 const defaults: Edit = { p: initial, layers: [] }
 let renderer: Renderer
 const extraTabs = [7, 1, 6, 3]
+// The inline shell covers module loading, film profiles and the first canvas draw.
+function revealEditor() {
+  const shell = document.getElementById('startup')
+  if (!shell || shell.inert) return
+  shell.inert = true
+  const root = document.getElementById('root')!
+  const intro = document.getElementById('intro')!
+  const finish = () => {
+    intro.remove()
+    shell.remove()
+    root.inert = false
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !shell.animate) {
+    finish()
+    return
+  }
+  // On a warm start the logo fades directly to the already rendered photo.
+  const fade = shell.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+  Promise.allSettled([fade.finished, ...intro.getAnimations().map((a) => a.finished)]).then(finish)
+}
+
 function Studio() {
   const [enhance, setEnhance] = useState<Task | null>(null)
   const [flito, setFlito] = useState(false)
@@ -419,7 +440,10 @@ function Studio() {
         setFull(false)
       }
     } catch (e) {
-      if (id === serial.current) setError(e instanceof Error ? e.message : 'Unable to process this photo.')
+      if (id === serial.current) {
+        setError(e instanceof Error ? e.message : 'Unable to process this photo.')
+        revealEditor()
+      }
     } finally {
       if (id === serial.current) setBusy(false)
     }
@@ -543,6 +567,8 @@ function Studio() {
       } catch (e) {
         console.error(e)
         setError('Could not render this change. Undo it or try a smaller image.')
+      } finally {
+        revealEditor()
       }
     })
     return () => cancelAnimationFrame(id)
@@ -1152,7 +1178,7 @@ function Studio() {
                   <LoaderCircle className="spin" />
                   {working}
                 </>
-              ) : depth === undefined ? (
+              ) : img && depth === undefined ? (
                 <>
                   <LoaderCircle className="spin" />
                   Estimating depth
@@ -1420,7 +1446,11 @@ function Studio() {
                       </button>
                     </p>
                   ) : (
-                    <p>Running Depth Pro 2 on this device…</p>
+                    img && [0, 1, 2, 3].map((row) => (
+                      <div key={row} className="slider depth-placeholder" aria-hidden="true">
+                        <i /><i /><i />
+                      </div>
+                    ))
                   )}
                   {depth && p.plane >= 0 && (
                     <button className="chip" onClick={() => edit({ plane: -1 })}>
@@ -1833,4 +1863,5 @@ try {
       .catch(console.warn)
 } catch (e) {
   document.getElementById('root')!.textContent = String(e)
+  revealEditor()
 }

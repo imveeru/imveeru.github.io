@@ -2148,3 +2148,27 @@ dialog.glass.vision {
   background: #121212a8;
   backdrop-filter: blur(15px);
 }
+
+.depth-placeholder i:first-child {
+  width: 85px;
+  height: 9px;
+}
+.depth-placeholder i:nth-child(2) {
+  width: 36px;
+  height: 10px;
+  justify-self: end;
+}
+.depth-placeholder i:last-child {
+  height: 4px;
+  grid-column: 2;
+  grid-row: 1;
+}
+@media (max-width: 760px) {
+  .depth-placeholder {
+    min-height: 36px;
+  }
+  .depth-placeholder i:last-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
