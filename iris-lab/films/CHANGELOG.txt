@@ -1,0 +1,15 @@
+Derived from spektrafilm by Andrea Volpato
+https://github.com/andreavolpato/spektrafilm
+Licensed CC BY-SA 4.0
+Modified by Iris Lab. The accompanying SPEKTRAFILM_LICENSE.txt is unchanged.
+Source revision 3bb2c2d2801ff68b92019cf1dbcbb133d60832bc
+
+Iris Lab generated stocks.bin and stocks.json from the 20 film profiles.
+Unmodified source profiles were simulated in spektrafilm LUT mode, using
+Hanatos 2025, stock-specific couplers, a neutral print on the profile's target
+material for negatives, and direct scans for reversal films. The model decodes
+sRGB and returns sRGB. Each transform samples a 33 x 33 x 33 RGB lattice
+from 0 through 1, red varying fastest, and packs the output in little-endian
+RGBA16F order with opaque alpha. The binary follows the stocks.json order.
+The lookup tables model pointwise color response. Spatial and random effects
+are excluded during baking. Iris Lab renders them separately at runtime.
