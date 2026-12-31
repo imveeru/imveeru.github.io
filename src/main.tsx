@@ -109,12 +109,13 @@ function revealEditor() {
     shell.remove()
     root.inert = false
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !shell.animate) {
+  if (!shell.animate || !intro.getAnimations) {
     finish()
     return
   }
   // On a warm start the logo fades directly to the already rendered photo.
-  const fade = shell.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' })
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200
+  const fade = shell.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' })
   Promise.allSettled([fade.finished, ...intro.getAnimations().map((a) => a.finished)]).then(finish)
 }
 
