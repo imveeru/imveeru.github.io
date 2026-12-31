@@ -2,7 +2,7 @@
 
 Refocus photos, edit by depth, and match colors to a reference. Iris Lab runs in your browser and processes photos on your device.
 
-**[Open Iris Lab](https://veeramanohar.in/iris-lab/)** · [Watch the 30-second demo](https://veeramanohar.in/iris-lab/iris-lab-demo.mp4?v=cbe8917f) · [Read the guide](GUIDE.md)
+**[Open Iris Lab](https://veeramanohar.in/iris-lab/)** · [Watch the 30-second demo](https://veeramanohar.in/iris-lab/iris-lab-demo.mp4?v=6b031a68) · [Read the guide](GUIDE.md)
 
 ## Try it
 
