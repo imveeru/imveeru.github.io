@@ -1893,14 +1893,22 @@ function Studio() {
     </div>
   )
 }
-try {
-  renderer = new Renderer()
-  createRoot(document.getElementById('root')!).render(<Studio />)
-  if (import.meta.env.PROD && 'serviceWorker' in navigator)
-    navigator.serviceWorker
-      .register(import.meta.env.BASE_URL + 'sw.js', { updateViaCache: 'none' })
-      .catch(console.warn)
-} catch (e) {
-  document.getElementById('root')!.textContent = String(e)
-  revealEditor()
+
+async function startStudio() {
+  // WebGL context creation and shader compilation can stall the main thread.
+  // Let the first zoom reach the skeleton before asking for a GPU context.
+  const intro = document.getElementById('intro')
+  await Promise.allSettled((intro?.getAnimations?.() ?? []).map((a) => a.finished))
+  try {
+    renderer = new Renderer()
+    createRoot(document.getElementById('root')!).render(<Studio />)
+    if (import.meta.env.PROD && 'serviceWorker' in navigator)
+      navigator.serviceWorker
+        .register(import.meta.env.BASE_URL + 'sw.js', { updateViaCache: 'none' })
+        .catch(console.warn)
+  } catch (e) {
+    document.getElementById('root')!.textContent = String(e)
+    revealEditor()
+  }
 }
+void startStudio()
