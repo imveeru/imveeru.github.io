@@ -1,0 +1,22 @@
+{
+  "name": "Iris Lab \u2014 Film & Color Studio",
+  "short_name": "Iris Lab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111112",
+  "theme_color": "#19191b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}

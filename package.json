@@ -1,0 +1,39 @@
+{
+  "name": "iris-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && node scripts/precache.js",
+    "dev": "vite --host 0.0.0.0",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@sparkjsdev/spark": "0.1.10",
+    "@tensorflow/tfjs-backend-cpu": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
+    "@tensorflow/tfjs-converter": "^4.22.0",
+    "@tensorflow/tfjs-core": "^4.22.0",
+    "fflate": "^0.8.4",
+    "gl-matrix": "3.4.4",
+    "heic-decode": "^2.1.0",
+    "lucide-react": "^1.98.0",
+    "onnxruntime-web": "^1.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.178.0",
+    "utif": "^3.1.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.178.0",
+    "@types/utif": "^3.0.6",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

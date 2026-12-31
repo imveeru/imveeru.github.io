@@ -1,0 +1,27 @@
+{
+  "deblur": {
+    "name": "deblur-6b35c3e438",
+    "bytes": 34878030,
+    "sha": "6b35c3e438697a50af70fdd2f97582db391b28f68094db8dead7d4a41f9a3e96"
+  },
+  "upscale": {
+    "name": "upscale-7b10e80021",
+    "bytes": 4866420,
+    "sha": "7b10e80021ec3e0ff35017ae5022791879d93a799b2e201e1010a37510202266"
+  },
+  "remove": {
+    "name": "remove-48051fba3c",
+    "bytes": 56705163,
+    "sha": "48051fba3cf52e760bc78376f619024ab33bebf58e1d16fa2b459807e6214d17"
+  },
+  "rate": {
+    "name": "rate-c58b0c39b5",
+    "bytes": 12867270,
+    "sha": "c58b0c39b5b8f752b1b0ebf10e07e48406780ce3bf9d4647f8c43898748fe69c"
+  },
+  "scene": {
+    "name": "scene-3e5c18a4be",
+    "bytes": 15335446,
+    "sha": "3e5c18a4be395f16646438d54c42377ddc202edfa33d5eced0c9506de75c44c2"
+  }
+}
