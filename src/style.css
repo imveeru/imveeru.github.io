@@ -276,6 +276,7 @@ main {
   min-width: 0;
 }
 .stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -2171,4 +2172,68 @@ dialog.glass.vision {
     grid-column: 1 / -1;
     grid-row: 2;
   }
+}
+
+button.brand {
+  border-radius: 7px;
+}
+.depth-progress {
+  position: absolute;
+  justify-self: center;
+  bottom: clamp(12px, 5%, 32px);
+  z-index: 3;
+  pointer-events: none;
+  width: min(304px, 92%);
+  padding: 14px 17px;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(115deg, #2a2a2ae6, #101010d6);
+  backdrop-filter: blur(24px) saturate(1.25);
+  -webkit-backdrop-filter: blur(24px) saturate(1.25);
+  box-shadow: 0 5px 24px #0004, 0 1px 5px #0003;
+}
+.depth-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.depth-status svg {
+  width: 26px;
+  height: 26px;
+  color: #ffb78c;
+}
+.depth-status strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.depth-status span, .depth-status small {
+  font-size: 12px;
+  color: #fffd;
+}
+.depth-status small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.depth-steps {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+}
+.depth-steps i {
+  flex: 1;
+  height: 4px;
+  border-radius: 3px;
+  background: #ffffff38;
+}
+.depth-steps .done { background: #ffac7b }
+.depth-steps .running { background: #ffdbbb }
+@media (prefers-reduced-motion: no-preference) {
+  .depth-steps .running { animation: irisPulse 750ms ease-in-out infinite alternate }
+}
+@media (max-width: 760px), (max-height: 530px) {
+  .depth-progress { width: min(264px, 92%); padding: 10px 14px; bottom: 8px }
+  .depth-status strong { font-size: 14px }
+  .depth-steps { margin-top: 7px }
 }

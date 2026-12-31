@@ -97,6 +97,8 @@ type Edit = { p: Params; match?: Match; layers: Layer[]; photo?: Photo }
 const defaults: Edit = { p: initial, layers: [] }
 let renderer: Renderer
 const extraTabs = [7, 1, 6, 3]
+const depthStages = ['Loading Depth Pro 2', 'Preparing the model', 'Mapping the scene', 'Refining edges']
+
 // The inline shell covers module loading, film profiles and the first canvas draw.
 function revealEditor() {
   const shell = document.getElementById('startup')
@@ -105,7 +107,7 @@ function revealEditor() {
   const root = document.getElementById('root')!
   const intro = document.getElementById('intro')!
   const finish = () => {
-    intro.remove()
+    intro.hidden = true
     shell.remove()
     root.inert = false
   }
@@ -113,10 +115,20 @@ function revealEditor() {
     finish()
     return
   }
-  // On a warm start the logo fades directly to the already rendered photo.
+  // The transparent pupil reveals the rendered photo as soon as it is ready.
   const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200
   const fade = shell.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' })
   Promise.allSettled([fade.finished, ...intro.getAnimations().map((a) => a.finished)]).then(finish)
+}
+
+function replayAperture() {
+  const intro = document.getElementById('intro')
+  if (!intro || !intro.hidden || !intro.getAnimations) return
+  intro.hidden = false
+  const animations = intro.getAnimations()
+  Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+    intro.hidden = true
+  })
 }
 
 function Studio() {
@@ -142,6 +154,8 @@ function Studio() {
   const { p, match, layers, photo } = history.items[history.index]
   const last = useRef({ key: '', time: 0 })
   const [depth, setDepth] = useState<Depth | null>()
+  const [depthStage, setDepthStage] = useState(0)
+  const [depthRetry, retryDepth] = useState(0)
   const [tab, setTab] = useState(0),
     [full, setFull] = useState(false),
     [map, setMap] = useState(false)
@@ -468,8 +482,9 @@ function Studio() {
   useEffect(() => {
     if (!img) return
     setDepth(undefined)
-    return depthFor(img, setDepth)
-  }, [img])
+    setDepthStage(0)
+    return depthFor(img, setDepth, setDepthStage)
+  }, [img, depthRetry])
   useEffect(() => {
     if (!img) return
     let valid = true
@@ -1026,10 +1041,16 @@ function Studio() {
       )}
       <header>
         <div className="identity">
-          <div className="brand">
+          <button
+            className="brand"
+            type="button"
+            onClick={replayAperture}
+            title="Replay aperture animation"
+            aria-label="Iris Lab · Replay aperture animation"
+          >
             <img src={import.meta.env.BASE_URL + 'iris.svg'} alt="" />
             <span>Iris Lab</span>
-          </div>
+          </button>
           <div className="filename" title={photo?.name}>
             {photo?.name}
             <span>{img && img.naturalWidth + ' × ' + img.naturalHeight}</span>
@@ -1086,6 +1107,23 @@ function Studio() {
       <main>
         <div className="workspace">
           <div className="stage" ref={stage}>
+            {img && depth === undefined && (
+              <div className="depth-progress" role="status" aria-live="polite" aria-atomic="true">
+                <div className="depth-status">
+                  <Focus size={24} aria-hidden="true" />
+                  <div>
+                    <strong>Estimating depth</strong>
+                    <span>{depthStages[depthStage]}</span>
+                  </div>
+                  <small>{depthStage + 1} / {depthStages.length}</small>
+                </div>
+                <div className="depth-steps" aria-hidden="true">
+                  {depthStages.map((label, i) => (
+                    <i key={label} className={i < depthStage ? 'done' : i === depthStage ? 'running' : ''} />
+                  ))}
+                </div>
+              </div>
+            )}
             {img && (
               <div
                 className={'photo' + (compare ? ' compare' : '')}
@@ -1180,10 +1218,7 @@ function Studio() {
                   {working}
                 </>
               ) : img && depth === undefined ? (
-                <>
-                  <LoaderCircle className="spin" />
-                  Estimating depth
-                </>
+                'Preparing focus…'
               ) : needSkin && skin === undefined ? (
                 'Finding skin tones…'
               ) : compare ? (
@@ -1431,7 +1466,10 @@ function Studio() {
                     />
                   ) : depth === null ? (
                     <p>
-                      Depth estimation failed. Try a smaller image or reload.{' '}
+                      Depth estimation failed.{' '}
+                      <button className="chip" onClick={() => retryDepth((n) => n + 1)}>
+                        Retry
+                      </button>{' '}
                       <button
                         className="chip"
                         onClick={() =>

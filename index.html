@@ -6,39 +6,71 @@
 <style>
   body { margin: 0; background: #111112; color: white }
   #startup, #intro { position: fixed; inset: 0; z-index: 2147483646; overflow: hidden }
+  #intro[hidden] { display: none }
   #intro {
-    display: grid; place-items: center; background: black;
-    animation: irisReveal 300ms ease 1280ms both;
+    --cycle: 2140ms;
+    display: flex; align-items: center; justify-content: center;
+    animation: irisReveal var(--cycle) linear both;
   }
+  /* A transparent pupil reveals the actual canvas. The black surround and
+     shutter share one transform, so the opening stays aligned at any ratio. */
   #intro svg {
-    width: clamp(82px, 10vw, 104px); aspect-ratio: 1; overflow: visible;
-    animation: irisTurn 1050ms cubic-bezier(.28,.72,.24,1) both;
+    width: 100vmax; height: 100vmax; flex: none;
+    position: relative;
+    animation: irisZoom var(--cycle) linear both;
+  }
+  #intro::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle, transparent 8vmax, black 8.1vmax);
+    animation: irisSurround var(--cycle) linear both;
   }
   #intro use {
     transform-origin: 20px 20px;
-    animation: irisOpen 960ms cubic-bezier(.32,0,.18,1) both;
+    animation: irisLock var(--cycle) ease-in-out both;
   }
   #intro circle {
     transform-origin: center;
-    animation: irisLight 500ms ease-out 420ms both;
+    animation: irisLight var(--cycle) ease-out both;
   }
-  #intro.paused, #intro.paused * { animation-play-state: paused }
-  @keyframes irisTurn {
-    from { transform: scale(.65) rotate(-128deg) }
-    78% { transform: scale(1.04) rotate(4deg) }
-    to { transform: scale(1) rotate(0) }
+  #intro.paused, #intro.paused *, #intro.paused::before { animation-play-state: paused }
+  @keyframes irisZoom {
+    0%   { transform: scale(.095) rotate(-140deg); animation-timing-function: cubic-bezier(.2,.5,.38,1) }
+    35%  { transform: scale(.165) rotate(7deg) }
+    42%  { transform: scale(.143) rotate(-2deg) }
+    47%  { transform: scale(.15) rotate(0) }
+    54%  { transform: scale(.15) rotate(0); animation-timing-function: cubic-bezier(.53,0,.8,.56) }
+    76%  { transform: scale(.62) rotate(16deg); animation-timing-function: cubic-bezier(.46,.06,.67,.53) }
+    100% { transform: scale(4.8) rotate(36deg) }
   }
-  @keyframes irisOpen {
-    from { transform: translate(2px, 6px) rotate(-18deg) }
-    64% { transform: translate(-1px, -2px) rotate(7deg) }
-    to { transform: translate(0) rotate(0) }
+  @keyframes irisLock {
+    0%   { transform: translate(-1px,-3px) rotate(18deg) }
+    30%  { transform: translate(2px,7px) rotate(-22deg) }
+    42%  { transform: translate(-.3px,-.8px) rotate(3deg) }
+    47%, 100% { transform: none }
   }
   @keyframes irisLight {
-    from { transform: scale(0) }
-    65% { transform: scale(1.25) }
-    to { transform: scale(1) }
+    0%, 28% { transform: scale(0) }
+    39% { transform: scale(1.18) }
+    47%, 54% { transform: scale(1) }
+    64%, 100% { transform: scale(0) }
   }
-  @keyframes irisReveal { to { opacity: 0; visibility: hidden } }
+  @keyframes irisReveal {
+    0%, 64% { visibility: visible; background: black }
+    65%, 99% { visibility: visible; background: transparent }
+    100% { visibility: hidden }
+  }
+  @keyframes irisSurround {
+    0%, 71% { transform: scale(1) }
+    76% { transform: scale(1.8) }
+    84% { transform: scale(3.7) }
+    91% { transform: scale(8) }
+    100% { transform: scale(11) }
+  }
+  @keyframes irisPupil {
+    0%, 55% { opacity: 1 }
+    67%, 100% { opacity: 0 }
+  }
+  #intro .pupil { animation: irisPupil var(--cycle) ease both }
   #startup {
     --space: clamp(10px, 1.1vw, 18px);
     background: #111112; display: grid; gap: var(--space);
@@ -84,7 +116,9 @@
     @keyframes irisPulse { from { opacity: .46 } to { opacity: 1 } }
   }
   @media (prefers-reduced-motion: reduce) {
-    #intro svg, #intro use, #intro circle { animation: none }
+    #intro svg, #intro use, #intro circle, #intro .pupil, #intro::before { animation: none }
+    #intro svg { transform: scale(.13) }
+    #intro::before { background: black }
     #intro { animation-duration: 0s; animation-delay: 750ms }
   }
 </style>
@@ -109,6 +143,8 @@
         </linearGradient>
         <path id="introBlade" d="M19 1.3a18.7 18.7 0 0 0-14.5 8.25L24.9 12Z"/>
       </defs>
+      <path fill="black" fill-rule="evenodd" d="M0 0H40V40H0Z M27 20a7 7 0 1 0-14 0a7 7 0 1 0 14 0Z"/>
+      <path class="pupil" fill="black" d="M12 12h16v16H12Z"/>
       <g fill="url(#introLight)">
         <use href="#introBlade"/>
         <g transform="rotate(60 20 20)"><use href="#introBlade"/></g>

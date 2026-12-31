@@ -83,21 +83,41 @@ function frame(img: HTMLImageElement, depth = false) {
   ctx.drawImage(img, 0, 0, c.width, c.height)
   return ctx.getImageData(0, 0, c.width, c.height)
 }
-export function depthFor(img: HTMLImageElement, done: (d: Depth | null) => void) {
-  const worker = new Worker(new URL('./depth.worker.ts', import.meta.url), { type: 'module' })
-  const finish = (d: Depth | null) => {
-    worker.terminate()
+export function depthFor(
+  img: HTMLImageElement,
+  done: (d: Depth | null) => void,
+  progress?: (stage: number) => void,
+) {
+  let worker: Worker | undefined
+  let stopped = false
+  function stop() {
+    stopped = true
+    worker?.terminate()
+  }
+  function finish(d: Depth | null) {
+    if (stopped) return
+    stop()
     done(d)
   }
-  worker.onmessage = (e) => finish(e.data)
-  worker.onerror = () => finish(null)
-  const c = document.createElement('canvas')
-  ;[c.width, c.height] = size(img, 2048)
-  const ctx = c.getContext('2d')!
-  ctx.drawImage(img, 0, 0, c.width, c.height)
-  const guide = ctx.getImageData(0, 0, c.width, c.height)
-  worker.postMessage({ input: frame(img, true), guide }, [guide.data.buffer])
-  return () => worker.terminate()
+  try {
+    worker = new Worker(new URL('./depth.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = ({ data }: MessageEvent<Depth | { stage: number } | null>) => {
+      if (stopped) return
+      if (data && 'stage' in data) progress?.(data.stage)
+      else finish(data)
+    }
+    worker.onerror = worker.onmessageerror = () => finish(null)
+    const c = document.createElement('canvas')
+    ;[c.width, c.height] = size(img, 2048)
+    const ctx = c.getContext('2d')!
+    ctx.drawImage(img, 0, 0, c.width, c.height)
+    const guide = ctx.getImageData(0, 0, c.width, c.height)
+    worker.postMessage({ input: frame(img, true), guide }, [guide.data.buffer])
+  } catch (error) {
+    console.error(error)
+    finish(null)
+  }
+  return stop
 }
 const cache = new WeakMap<HTMLImageElement, Promise<Analysis>>()
 export function segment(img: HTMLImageElement) {
