@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Semio Sans · Font check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f1;color:#133c35;font:16px/1.55 system-ui,sans-serif}
+main{width:min(770px,90%);margin:clamp(30px,7vh,90px) auto}
+header,.status,.brand{display:flex;align-items:center;gap:.8rem}
+header{justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #b9c8bc;padding-bottom:1.3rem}
+.brand{font-weight:680;font-size:1.2rem;letter-spacing:-.035em}
+.logo{width:40px;background:#00574b;border-radius:10px}
+header span{font-size:.87rem}
+h1{font-size:clamp(2rem,5.5vw,3.3rem);font-weight:580;line-height:1.12;letter-spacing:-.055em;margin:0}
+.status{margin:2rem 0 .75rem;font-size:.88rem;font-weight:600;gap:.45rem}
+.status::before{content:"";width:10px;height:10px;background:#b56913;border-radius:50%}
+[data-state=ready] .status::before{background:#119162}
+p{margin:.9rem 0 1.8rem;max-width:65ch;color:#435951}
+section{border-block:1px solid #b9c8bc}
+.row{display:grid;grid-template-columns:minmax(140px,27%) 1fr;align-items:center;padding:1.1rem 0;gap:.4rem}
+.row+.row{border-top:1px solid #d4ded4}
+small{font-size:.86rem;font-weight:550}
+.sample{font:clamp(1.45rem,4vw,2.15rem)/1.45 'Semio Sans',sans-serif;overflow-wrap:anywhere}
+footer{font-size:.87rem;display:flex;gap:1rem;align-items:baseline;justify-content:space-between}
+footer p{max-width:57ch}
+button{font:inherit;font-weight:580;color:#fff;background:#00574b;border:none;cursor:pointer;border-radius:.5rem;padding:.68rem 1.05rem;white-space:nowrap}
+button:hover{background:#173f34}
+.probe{position:fixed;left:-200vw;white-space:nowrap;visibility:hidden;font:40px 'Semio Sans',sans-serif}
+@media(max-width:600px){.row{display:block}.sample{margin-top:.18rem}footer{display:block}footer p{margin-bottom:.8rem}}
+</style>
+<main>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M27 12 C22 7 12 10 12 15 S28 18 28 25 S16 33 11 27" stroke="#f6f7e9" stroke-width="4" fill="none"/><circle cx="28" cy="20" r="2.9" fill="#fad46c"/></svg>Semio Sans</div>
+<span>Offline font check</span>
+</header>
+<div role="status" aria-live="polite">
+<div class="status" id="status">Checking this browser</div>
+<h1 id="title">Looking for Semio Sans</h1>
+<p id="message">This page uses your installed font. Enable JavaScript to run the automatic check.</p>
+</div>
+<section aria-label="Live examples">
+<div class="row"><small>Calendar</small><div class="sample">Today, tomorrow</div></div>
+<div class="row"><small>Time</small><div class="sample">Meet at 9:17.</div></div>
+<div class="row"><small>Measurements</small><div class="sample">25°C, 5 kg, 75%</div></div>
+<div class="row"><small>Places</small><div class="sample">We visited Lisbon.</div></div>
+<div class="row"><small>Recipe</small><div class="sample">Bake at 350°F for 20 minutes.</div></div>
+</section>
+<footer><p id="dates">If an icon looks out of date, fully quit and reopen the app.</p>
+<button type="button" onclick="location.reload()">Check again</button></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const tests = ['today','tomorrow','9:17','25°C','5 kg','75%','Lisbon','coffee','Bake at 350°F for 20 minutes.'];
+const probe = document.createElement('span');
+probe.className = 'probe';
+probe.ariaHidden = 'true';
+document.body.append(probe);
+document.fonts.ready.then(() => {
+  const passed = tests.filter(sample => {
+    probe.textContent = sample;
+    probe.style.fontFeatureSettings = 'normal';
+    const normal = probe.getBoundingClientRect().width;
+    probe.style.fontFeatureSettings = '"calt" 0';
+    return normal - probe.getBoundingClientRect().width > 18;
+  }).length;
+  probe.remove();
+  const state = passed === tests.length ? 'ready' : passed ? 'partial' : 'missing';
+  const ready = state === 'ready';
+  byId('status').textContent = passed + ' of ' + tests.length + ' icon checks passed';
+  byId('title').textContent = ready ? 'Icons work in this browser' :
+     passed ? 'Some icons are unavailable' : 'This browser didn’t show icons';
+  byId('message').textContent = ready ?
+     'Choose Semio Sans in your app’s font menu and try these examples. The icons come from the font. The original text stays intact.' :
+     'Run Semio Sans setup, then fully quit and reopen your browser. If this browser restricts local fonts, try the examples in a desktop app with Semio Sans selected.';
+  const now = new Date();
+  const next = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const format = new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'});
+  byId('dates').textContent = 'Today is ' + format.format(now) + ' and tomorrow is ' + format.format(next) +
+    '. If the calendars show different dates, fully quit and reopen the app.';
+  document.body.dataset.state = state;
+});
+</script>
+</html>

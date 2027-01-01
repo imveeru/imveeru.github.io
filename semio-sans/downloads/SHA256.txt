@@ -1,0 +1,4 @@
+da2a2f4bb29b6e315b8957d218e6f6c096ff82629c3c74425467690704bbc403  Semio-Sans-Linux.run
+b0e28b900ca753e2cfe4b85d1ecaf497a4413b955b964da3be63d6ae50d8d7fa  Semio-Sans-Windows.exe
+f7a33b0d535864ba8bb19367a9d3b2e216eaf5f9284b5b54e2cc1674ffeb67f0  Semio-Sans-macOS.zip
+9b4004112793f19d960281dcaf9ee1766ab8a0f38f20778ea5425d9bf7a4a347  Check-Semio.html
