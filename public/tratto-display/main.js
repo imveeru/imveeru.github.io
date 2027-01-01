@@ -137,7 +137,7 @@ for(const event of ['input','click','change'])document.addEventListener(event,()
 fillSliders();
 
 // The model decodes a complete TrueType font locally. Keep the same bytes for export.
-const settings=[['slant','Slant',-18,23],['width','Width',74,128],['ink','Ink',-10,15],['drift','Variation',10,98]];
+const settings=[['slant','Slant',-18,23],['width','Width',74,128],['ink','Ink',-10,15],['pressure','Pressure',0,100],['drift','Variation',10,98]];
 const sampleStyle=()=>Tratto.style('Everyday',502);
 let style=sampleStyle(), current, preview, buffer, filename, candidate, previewTimer, ticket=0;
 async function draw(options,small=false){
@@ -216,7 +216,7 @@ $('custom').addEventListener('close',()=>{
 $('seed').oninput=()=>{
   if(!$('seed').value.trim())return;
   const newStyle=Tratto.style(candidate.mode,$('seed').value);
-  candidate.z=newStyle.z;candidate.seed=newStyle.seed;refresh();
+  configure(newStyle);
 };
 $('tune').onsubmit=e=>{
   e.preventDefault();
@@ -256,7 +256,7 @@ $('fit').onclick=async()=>{
       fit=Sample.measure(canvas);
     }else fit=Sample.describe($('prompt').value);
     const matched=Tratto.style(fit.key==='print'?'Print':'Everyday',candidate.seed);
-    for(const [id] of settings)matched[id]=fit.v[id];
+    for(const [id] of settings)matched[id]=fit.v[id]??matched[id];
     if(file&&ch){
       const simple=/^[a-zA-Z0-9]$/.test(ch);
       if(!simple&&(!Scripts.byCode.has(ch.codePointAt(0))||!/^[\p{Letter}\p{Number}]$/u.test(ch)))
@@ -340,3 +340,39 @@ $('reset').addEventListener('click',()=>{
   track.scrollLeft=0;
 });
 edges();
+
+// Show six actual model samples. Choosing one applies the exact same seed
+// and pen settings to the entire note and to the user's TTF download.
+let proofLetter='க';
+function resample(){
+  const hands=$('hands');
+  hands.replaceChildren();
+  for(let j=0;j<6;j++){
+    const v=Tratto.style('Everyday',Tratto.choose());
+    const g=Tratto.make(v)(proofLetter.codePointAt(0),0);
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-label','Try hand '+(j+1));
+    const canvas=document.createElement('canvas');
+    canvas.width=170;canvas.height=197;
+    const ctx=canvas.getContext('2d'),[l,b,r,t]=g.box;
+    const scale=Math.min(142/(r-l),150/(t-b));
+    ctx.translate(85,98);ctx.scale(scale,-scale);ctx.translate(-(l+r)/2,-(b+t)/2);
+    ctx.beginPath();traceGlyph(ctx,g);ctx.fillStyle='#163c89';ctx.fill();
+    button.appendChild(canvas);hands.appendChild(button);
+    button.onclick=()=>{$('about').close();draw(v)};
+  }
+}
+for(const ch of '4aகकকกя'){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=ch;
+  button.setAttribute('aria-pressed',String(ch===proofLetter));
+  button.onclick=()=>{
+    proofLetter=ch;
+    for(const other of $('letters').children)other.setAttribute('aria-pressed',String(other===button));
+    resample();
+  };
+  $('letters').appendChild(button);
+}
+$('moreHands').onclick=resample;
+document.querySelector('[data-dialog=about]').addEventListener('click',resample);

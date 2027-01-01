@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside Tratto Display</title>
+<link rel="icon" href="mark.svg">
+<link rel="canonical" href="https://veeramanohar.in/tratto-display/pen.html">
+<meta name="description" content="Explore the movement and pressure behind each generated letter in Tratto Display.">
+<style>
+@font-face{font-family:Inter;src:url(Inter.woff2)}
+@font-face{font-family:Hand;src:url(fonts/TrattoDisplay-Regular.woff2?v=9)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 5vw 52px;background:#faf9f6;color:#1a2540;font:16px Inter,sans-serif;max-width:1320px}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+header,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:28px 0;border-bottom:1px solid #16264b20;font-size:15px;font-weight:550}
+button{font:inherit;cursor:pointer;border:none;padding:12px 20px;border-radius:99px;background:#1b2540;color:white}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;margin:clamp(46px,9vh,125px) 0 60px}
+#ink{width:100%;height:auto;display:block;touch-action:pan-y}
+figure{margin:0}
+h1{font-weight:600;font-size:clamp(36px,4.4vw,63px);line-height:1.01;margin:0 0 22px;letter-spacing:-.06em}
+p{line-height:1.55;color:#53596a;margin:0 0 22px}
+.line{font-size:14px;margin-top:18px}
+output{font-variant-numeric:tabular-nums}
+h2{margin:0;font-size:16px;font-weight:550}
+#letters{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#letters button{font:25px Hand;line-height:1;border:1px solid #d9dadf;background:none;color:#1b2540;padding:0;width:42px;height:42px;display:grid;place-items:center}
+#letters [aria-pressed=true]{background:#1b2540;color:white}
+input{width:100%;accent-color:#2752a6;display:block;margin:14px 0 26px;cursor:pointer}
+#graph{display:block;width:100%;margin-top:8px;touch-action:pan-y}
+small{display:block;text-align:center;color:#686e7f;margin:14px 0;font-size:13px}
+footer{border-top:1px solid #16264b20;font-size:14px;line-height:1.55;color:#5a6170;padding-top:22px}
+footer a{color:#214d96}
+@media(max-width:720px){main{display:flex;flex-direction:column;gap:28px;margin:20px 0 36px}figure{max-width:365px}#ink{width:85%;margin:auto}#letters button{width:34px;height:34px;font-size:21px}header{padding:16px 0}p{font-size:15px}section{width:100%}}
+</style></head><body>
+<header><a href="./">← Tratto Display</a><button id="next">New hand</button></header>
+<main>
+<figure><canvas id="ink" width="1050" height="920" aria-label="Generated letter with the pen path overlaid"></canvas>
+<div id="letters" role="group" aria-label="Choose a character"></div>
+<small id="seed"></small></figure>
+<section>
+<h1>Follow the pen.</h1>
+<p>A hand slows into a bend. Pressure builds, then eases as the pen lifts. Tratto learns small movements that can be reused across scripts, from the curve of an a to the loop of a க.</p>
+<div class="line"><label for="pressure">Pressure</label><output id="amount" for="pressure"></output></div>
+<input id="pressure" type="range" min="0" max="100" value="84">
+<div class="line"><h2>Stroke width</h2><output id="value"></output></div>
+<canvas id="graph" width="880" height="168" aria-label="Stroke width along the sampled path"></canvas>
+<div class="line"><label for="position">Pen travel</label><output id="stroke"></output></div>
+<input id="position" type="range" value="38" min="0" max="100" aria-label="Position along the pen path">
+</section></main>
+<footer>The blue line follows the center of the generated stroke. The dot and chart show its local width in font units. Stroke order and pressure are estimated from ink, and reflect how the model draws. <a href="seeds.png">Compare eight seeds</a> · <a href="https://github.com/imveeru/tratto-display/blob/main/BUILD.md">Read about training</a></footer>
+<script src="decoder.js?v=9"></script><script src="match.js?v=9"></script>
+<script>
+const el=id=>document.getElementById(id);
+let ch='க',seed=103;
+function paint(){
+ const pressure=+el('pressure').value;
+ const v={...Tratto.style('Everyday',seed),pressure};
+ const g=Tratto.make(v)(ch.codePointAt(0),0);
+ const [l,b,r,t]=g.box,scale=Math.min(880/(r-l),725/(t-b));
+ const ctx=el('ink').getContext('2d'),chart=el('graph').getContext('2d');
+ const paths=[];
+ // Opposite, constant-topology nib rails are emitted in reverse order.
+ for(const p of g.paths){
+    const n=(p.length-4)/2;
+    if(n<2)continue;
+    const row=[];
+    for(let i=0;i<n;i++){
+      const a=p[i],q=p[p.length-3-i];
+      row.push({x:(a[0]+q[0])/2,y:(a[1]+q[1])/2,width:Math.hypot(a[0]-q[0],a[1]-q[1])});
+    }
+    paths.push(row);
+ }
+ let travel=0,selected,delta=Infinity;
+ paths.forEach((row,k)=>{
+    row.forEach((p,i)=>{
+      if(i)travel+=Math.hypot(row[i-1].x-p.x,row[i-1].y-p.y);
+      p.s=travel;p.k=k;
+    });
+    travel+=32;
+ });
+ travel-=32;
+ const progress=+el('position').value/100;
+ for(const p of paths.flat())if(Math.abs(p.s/travel-progress)<delta){selected=p;delta=Math.abs(p.s/travel-progress)}
+ ctx.resetTransform();ctx.clearRect(0,0,1050,920);
+ ctx.translate(525,460);ctx.scale(scale,-scale);ctx.translate(-(l+r)/2,-(t+b)/2);
+ ctx.beginPath();traceGlyph(ctx,g);ctx.fillStyle='#162441';ctx.fill();
+ chart.clearRect(0,0,880,168);
+ for(let y=16;y<=160;y+=48){chart.fillStyle='#d8dce3';chart.fillRect(0,y,880,1)}
+ for(const row of paths){
+   ctx.beginPath();chart.beginPath();
+   for(const p of row){ctx.lineTo(p.x,p.y);chart.lineTo(10+p.s/travel*860,157-p.width)}
+   ctx.strokeStyle='#95caff';ctx.lineWidth=3/scale;ctx.stroke();
+   chart.strokeStyle='#2556ab';chart.lineWidth=4;chart.stroke();
+ }
+ const dot=(c,x,y,size)=>{
+   c.beginPath();c.arc(x,y,size,0,2*Math.PI);c.fillStyle='#f66a39';c.fill();
+   c.lineWidth=size*.22;c.strokeStyle='#fff';c.stroke();
+ };
+ dot(ctx,selected.x,selected.y,17/scale);dot(chart,10+selected.s/travel*860,157-selected.width,10);
+ el('amount').value=pressure+'%';el('value').value=Math.round(selected.width)+' units';
+ el('stroke').value='Stroke '+(selected.k+1)+' of '+paths.length;
+ el('seed').textContent='Seed '+seed;
+}
+for(const c of '4aRகकকกя'){
+ const button=document.createElement('button');button.textContent=c;
+ button.setAttribute('aria-pressed',String(ch===c));
+ button.onclick=()=>{ch=c;for(const b of el('letters').children)b.setAttribute('aria-pressed',String(b===button));paint()};
+ el('letters').appendChild(button);
+}
+el('pressure').oninput=el('position').oninput=paint;
+el('next').onclick=()=>{seed=Tratto.choose();paint()};
+el('graph').onpointermove=e=>{el('position').value=Math.round(e.offsetX/el('graph').clientWidth*100);paint()};
+paint();
+</script>
+</body></html>

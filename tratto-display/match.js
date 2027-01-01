@@ -23,6 +23,8 @@ const Sample=(()=>{
     else if(has(/neat|steady|consistent|careful|even|precise|minimal|tidy/))v.drift=21;
     const angle=s.match(/(\d{1,2})\s*(degrees?|°)/);
     if(angle){v.slant=clamp(+angle[1]*(s.includes('left')?-1:1),-14,23);count++;}
+    if(has(/even pressure|monoline|even strokes/))v.pressure=0;
+    else if(has(/variable pressure|expressive|taper|pressure|brush/))v.pressure=94;
     if(!count)throw Error('Try describing the slant, pen weight, spacing or style. For example, “round, light, slightly right”.');
     return {key,v};
   }
@@ -108,7 +110,9 @@ const Sample=(()=>{
     const relInk=median(strokes)/H;
     const key=ratio<.66?'print':ratio>.94?'loose':'round';
     const variation=median(heights.map(z=>Math.abs(z-H)))/H;
-    const v={slant,ink:clamp(Math.round((relInk-.105)*93),-7,15),
+    const sorted=strokes.slice().sort((a,b)=>a-b);
+    const spread=(sorted[Math.floor(sorted.length*.8)]-sorted[Math.floor(sorted.length*.2)])/(median(strokes)||1);
+    const v={slant,pressure:clamp(Math.round(20+spread*54)||50,0,100),ink:clamp(Math.round((relInk-.105)*93),-7,15),
       width:clamp(Math.round(100+(ratio-.78)*34),82,120),
       space:clamp(Math.round((median(spaces)/H-.085)*210),-12,55),
       drift:clamp(Math.round(32+variation*105),24,84)};
@@ -116,6 +120,25 @@ const Sample=(()=>{
   }
   return {measure,describe};
 })();
+
+function traceGlyph(ctx,g){
+    for(const path of g.paths){
+      // Resolve implicit TrueType midpoints, including closed off-curve loops.
+      const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const first=path[0],last=path.at(-1);
+      const start=first[2]?first:last[2]?last:mid(last,first);
+      ctx.moveTo(start[0],start[1]);
+      for(let i=0;i<path.length;i++){
+        const a=path[i],b=path[(i+1)%path.length];
+        if(a[2])ctx.lineTo(a[0],a[1]);
+        else{
+          const end=b[2]?b:mid(a,b);
+          ctx.quadraticCurveTo(a[0],a[1],end[0],end[1]);
+        }
+      }
+      ctx.closePath();
+    }
+}
 
 function fitCharacter(v,ch,im){
   let l=im.w,t=im.h,r=0,b=0;
@@ -133,26 +156,11 @@ function fitCharacter(v,ch,im){
   const random=Writer.rng(Writer.hash(v.seed+ch));
   let best=Infinity,found;
   for(let j=0;j<999;j++){
-    const z=Array.from({length:4},()=>random()*.45);
+    const z=Tratto.initialNoise(random,.26);
     const g=Tratto.make({...v,z})(ch.charCodeAt(0),0),[x,y,x1,y1]=g.box;
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,16,16);
     ctx.scale(16/(x1-x),-16/(y1-y));ctx.translate(-x,-y1);ctx.beginPath();
-    for(const path of g.paths){
-      // Resolve implicit TrueType midpoints, including closed off-curve loops.
-      const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      const first=path[0],last=path.at(-1);
-      const start=first[2]?first:last[2]?last:mid(last,first);
-      ctx.moveTo(start[0],start[1]);
-      for(let i=0;i<path.length;i++){
-        const a=path[i],b=path[(i+1)%path.length];
-        if(a[2])ctx.lineTo(a[0],a[1]);
-        else{
-          const end=b[2]?b:mid(a,b);
-          ctx.quadraticCurveTo(a[0],a[1],end[0],end[1]);
-        }
-      }
-      ctx.closePath();
-    }
+    traceGlyph(ctx,g);
     ctx.fill();let d=ctx.getImageData(0,0,16,16).data,s=0;
     for(let i=0;i<256;i++)s+=(target[i]-d[4*i+3]/255)**2;
     if(s<best){best=s;found=z}

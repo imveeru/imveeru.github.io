@@ -4,8 +4,8 @@ Copyright 2026 Typecraft Authors
 
 Tratto Display • additional script credits
 
-Modified outline guides and OpenType tables from Google Fonts, SIL OFL 1.1.
-They supply script structure, forms for conjuncts and positioning data.
+Structural pen guides and OpenType tables from Google Fonts, SIL OFL 1.1.
+They supply metrics, anchors, shaping and pen guides for untrained forms.
 https://github.com/google/fonts/tree/main/ofl/
 
 Kalam (Devanagari)
@@ -20,7 +20,7 @@ Copyright 2018 The Mali Project Authors (https://github.com/cadsondemak/Mali)
 Pangolin (Cyrillic)
 Copyright 2016 The Pangolin Project Authors (https://github.com/googlefonts/pangolin)
 
-Handwriting data used to fit the displacement fields
+Handwriting data used for trajectory fitting and diffusion
 
 Acharya, S. and Gyawali, P. (2015). Devanagari Handwritten Character Dataset.
 UCI Machine Learning Repository. https://doi.org/10.24432/C5XS53
@@ -36,9 +36,18 @@ https://doi.org/10.17632/hf6sf8zrkc.2
 Creative Commons Attribution 4.0. https://creativecommons.org/licenses/by/4.0/
 Archive mirror https://www.kaggle.com/datasets/mdnaorezahabib/banglalekha-isolated
 
-Training samples were filtered, cropped, resized, converted to ink profiles
-and centered by character class. Tratto distributes fitted parameters and
-generated fonts. The scans are not included. No endorsement is implied.
+Olga Belitskaya, repackaged by Tatiana Snauwaert. Russian handwritten letters.
+https://www.kaggle.com/datasets/tatianasnwrt/russian-handwritten-letters
+The dataset description states unlimited public use.
+
+BEST 2019 Thai Handwriting Recognition, via iApp Thai Handwriting Dataset,
+maintained by Kobkrit Viriyayudhakorn. Only train-0000.parquet was used.
+https://huggingface.co/datasets/iapp/thai_handwriting_dataset
+Listed under Apache 2.0. https://www.apache.org/licenses/LICENSE-2.0
+
+Samples were filtered, cropped, skeletonized and aligned to estimate pen
+movements. Tratto distributes learned parameters and generated fonts.
+Source images are excluded. No endorsement is implied.
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
