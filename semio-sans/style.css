@@ -1,4 +1,4 @@
-@font-face{font-family:Semio;src:url("fonts/SemioSans.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Semio;src:url("fonts/SemioSans.woff2?v=4.4") format("woff2");font-display:swap}
 *{box-sizing:border-box}
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#111117;background:white;--ink:#18181b;--quiet:#67676d;--blue:#204fe9;--edge:#e4e4e9;--soft:#f5f5f7;--pad:clamp(20px,5.4vw,100px);-webkit-font-smoothing:antialiased}
 body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
@@ -160,3 +160,24 @@ input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:line
  .samples{gap:6px}.samples button,#restore{padding-inline:10px}
 }
 @media(max-height:680px){main{gap:18px;padding:4px 0 39px}.nav{padding-block:14px 8px}.stage{gap:12px}.try{padding-bottom:9px}}
+
+/* Render each menu preview with the selected OpenType feature. */
+#options{width:min(344px,calc(100vw - 30px));overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9dde7 transparent;padding:7px}
+#options button{display:grid;grid-template-columns:1fr auto 13px;gap:12px;text-align:left;height:42px;padding:0 11px;letter-spacing:-.02em;font-size:.87rem}
+#options .styleSample{font:400 .9rem/1.3 Semio,sans-serif;letter-spacing:0;color:#393b42;justify-self:end}
+#options button[aria-checked=true]{background:#eef4ff}
+#options button[aria-checked=true]:after{justify-self:center}
+#options button:focus-visible{box-shadow:inset 0 0 0 1px #8eafff}
+.moreStyles{margin:6px 10px 0;padding:15px 0 6px;border-top:1px solid #eceef3;font-size:.73rem;color:#686b74;font-weight:500}
+#status{font-size:.82rem;line-height:1.4;top:calc(100% + 10px);pointer-events:none}
+@media(max-width:420px){
+ #mode{padding-inline:6px}
+ #next{width:41px}
+ #next span{display:none}
+ #next svg,.dock .tool svg{display:block}
+ #options button{gap:6px;height:43px;font-size:.82rem}
+ #options .styleSample{font-size:.8rem}
+ #status{left:50%;transform:translateX(-50%);width:93vw}
+}
+@media(max-width:340px){#options button{padding-inline:6px}}
+@media(max-height:580px){#status{display:none}}

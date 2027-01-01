@@ -99,7 +99,10 @@ function showMode(){
   for(const item of items){
     const checked=item.dataset.key===mode.value;
     item.setAttribute('aria-checked',checked);
-    if(checked)$('value').textContent=item.textContent;
+    if(checked){
+      $('value').textContent=item.getAttribute('aria-label');
+      mode.title=item.dataset.tip;
+    }
   }
   mode.setAttribute('aria-label',menu.getAttribute('aria-label')+', '+$('value').textContent);
   setSize();
@@ -109,8 +112,12 @@ function toggleMenu(open,focus=false){
   mode.setAttribute('aria-expanded',open);
   if(open){
     const bounds=mode.getBoundingClientRect();
-    menu.style.maxHeight=Math.max(110,bounds.top-20)+'px';
-    items.find(item=>item.dataset.key===mode.value)?.focus({preventScroll:true});
+    menu.style.maxHeight=Math.max(110,bounds.top-28)+'px';
+    menu.style.left=Math.min(0,innerWidth-12-bounds.left-menu.offsetWidth)+'px';
+    const current=items.find(item=>item.dataset.key===mode.value);
+    current?.focus({preventScroll:true});
+    menu.scrollTop=Math.max(0,current.offsetTop-menu.clientHeight/2);
+    if(menu.scrollTop<100)menu.scrollTop=0;
   }else if(focus)mode.focus({preventScroll:true});
 }
 mode.onclick=()=>toggleMenu(menu.hidden);
@@ -119,6 +126,7 @@ items.forEach(item=>item.onclick=()=>{
   mode.value=item.dataset.key;
   toggleMenu(false,true);
   mode.dispatchEvent(new Event('change'));
+  notice(item.dataset.tip);
 });
 menu.onkeydown=e=>{
   let index=items.indexOf(document.activeElement);
@@ -148,6 +156,7 @@ $('reset').addEventListener('click',()=>{
   page.textContent=original;
   mode.value=items[0].dataset.key;
   $('scale').value=100;
+  notice('');
   showMode();
 });
 document.querySelectorAll('[data-dialog]').forEach(btn=>{
@@ -167,15 +176,27 @@ for(const event of ['input','click','change'])document.addEventListener(event,()
 fillSliders();
 
 // The text stays untouched. OpenType handles recognition and drawing.
-const features={sparse:'ss01',mild:'ss02',medium:'ss03',spicy:'ss04',recipe:'ss05'};
+// Only feature selection lives in the demo. Installed fonts use the
+// same named OpenType sets. Text and selection are never rewritten.
+const features={
+  sparse:'ss01',mild:'ss02',medium:'ss03',spicy:'ss04',recipe:'ss05',
+  minimal:'ss06',expressive:'ss07',professional:'ss08',monochrome:'ss09',
+  data:'ss10',accessibility:'ss11',emoji:'ss12',regional:'ss13'
+};
+function styleOptions(key,options){
+  if(key==='off')return '"calt" 0';
+  return features[key]?[...options,'"'+features[key]+'" 1'].join(', '):options.join(', ');
+}
 let timer;
 function updateDate(){
   const t=new Date(), y=t.getFullYear(), m=t.getMonth(), d=t.getDate();
   const leap=Number(new Date(y,1,29).getMonth()===1);
   const options=['"calt" 1','"cv01" '+(m+1),'"cv02" '+d,'"cv03" '+leap,'"cv04" '+((t.getDay()+6)%7+1)];
   $('samples').style.fontFeatureSettings=options.join(', ');
-  if(features[mode.value]) options.push('"'+features[mode.value]+'" 1');
-  page.style.fontFeatureSettings=mode.value==='off'?'"calt" 0':options.join(', ');
+  for(const item of items){
+    item.querySelector('.styleSample').style.fontFeatureSettings=styleOptions(item.dataset.key,options);
+  }
+  page.style.fontFeatureSettings=styleOptions(mode.value,options);
   clearTimeout(timer);
   timer=setTimeout(updateDate,Math.max(250,Math.min(60000,new Date(y,m,d+1)-Date.now()+40)));
 }
