@@ -117,6 +117,7 @@ $('reset').addEventListener('click',()=>{
 
   mode.value=items[0].dataset.key;
   $('scale').value=100;
+  page.style.removeProperty('--joins');
   showMode();
 });
 document.querySelectorAll('[data-dialog]').forEach(btn=>{
@@ -208,10 +209,21 @@ function configure(v){
   }
   refresh();
 }
+// Optional joins are a preview preference, independent of the writer
+// seed. Application settings control the same OpenType feature on export.
+const joinSwitch=$('joinSwitch');
+const joinsOn=()=>joinSwitch.getAttribute('aria-checked')==='true';
+function previewJoins(value){
+  joinSwitch.setAttribute('aria-checked',String(value));
+  $('smallPreview').style.setProperty('--joins',value?'1':'0');
+}
+joinSwitch.onclick=()=>{invalidate();previewJoins(!joinsOn())};
 $('adjust').addEventListener('click',()=>{
+  previewJoins(page.style.getPropertyValue('--joins')!=='0');
   $('fitNote').textContent='';
-  const word=page.innerText.match(/[Ѐ-ԯऀ-ॿঀ-৿஀-௿ก-๛]+/u)?.[0];
-  $('smallPreview').textContent=word||'Make it yours';
+  const examples={en:'Coffee after five',ta:'ஸ்ரீரங்கம்',hi:'मेरी कक्षा',mr:'प्रिय मित्रा',
+    ne:'प्रिय मित्र',bn:'প্রিয় বন্ধু',th:'ฤๅษีในป่า',ru:'У моста',uk:'Лист додому',bg:'Писмо от вкъщи'};
+  $('smallPreview').textContent=examples[locale]||examples.en;
   configure(style);
 });
 $('custom').addEventListener('close',()=>{
@@ -236,6 +248,8 @@ $('seed').oninput=()=>{
 $('tune').onsubmit=e=>{
   e.preventDefault();
   clearTimeout(previewTimer);
+  page.style.setProperty('--joins',joinsOn()?'1':'0');
+  setSize();
   $('custom').close();
   draw(candidate);
 };
@@ -338,7 +352,7 @@ function compareImage(bitmap,v,label){
   }
   center(a,bitmap.width,bitmap.height);
   a.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);
-  const draw=Tratto.make(v),gs=[...label].map(c=>draw(c.codePointAt(0),0));
+  const draw=Tratto.make(v),gs=Ligatures.units(label,joinsOn()).map(unit=>draw(...unit));
   let x=0,l=Infinity,t=-Infinity,r=-Infinity,bot=Infinity;
   for(const g of gs){
     l=Math.min(l,x+g.box[0]);bot=Math.min(bot,g.box[1]);
@@ -373,7 +387,7 @@ $('fit').onclick=async()=>{
       const result=await Matching.search(/^\d{1,10}$/.test(candidate.seed)?candidate:sampleStyle(),ch,fit,n=>{
         if(id!==matchId||!$('custom').open)throw Error('Cancelled');
         $('fitNote').textContent=n>1536?'Refining the closest hands…':'Comparing '+n.toLocaleString()+' hands…';
-      });
+      },joinsOn());
       if(id!==matchId)return;
       matched={...result.v};
       compareImage(result.bitmap,matched,ch);
@@ -527,7 +541,7 @@ function resample(){
   const history=[];
   for(let j=0;j<6;j++){
     const v=fresh('Everyday',history);history.push(v);
-    const g=Tratto.make(v)(proofLetter.codePointAt(0),0);
+    const g=Tratto.make(v)(...Ligatures.units(proofLetter)[0]);
     const button=document.createElement('button');
     button.type='button';
     button.setAttribute('aria-label','Try hand '+(j+1));
@@ -541,7 +555,7 @@ function resample(){
     button.onclick=()=>{$('about').close();draw(v)};
   }
 }
-for(const ch of '4aகकকกя'){
+for(const ch of [...'4aகकকกя','ff','ffi','ஸ்ரீ','क्ष','ক্ষ','ฤๅ','ст']){
   const button=document.createElement('button');
   button.type='button';button.textContent=ch;
   button.setAttribute('aria-pressed',String(ch===proofLetter));

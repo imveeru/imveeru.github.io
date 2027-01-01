@@ -233,8 +233,8 @@ const Matching=(()=>{
       const draw=Tratto.make(style);
       let x=0,left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity;
       const shapes=[];
-      for(const ch of letters){
-        const g=draw(ch.codePointAt(0),0);
+      for(const unit of letters){
+        const g=draw(...unit);
         left=min(left,x+g.box[0]);bottom=min(bottom,g.box[1]);
         right=max(right,x+g.box[2]);top=max(top,g.box[3]);
         shapes.push([x,g]);x+=g.advance;
@@ -254,11 +254,13 @@ const Matching=(()=>{
   }
   // Match the whole writer, including habits and learned pen coordinates.
   // Keep the seed intact through the second pass so the result is replayable.
-  async function search(base,label,im,progress=()=>{}){
-    const letters=[...label.normalize('NFC')];
-    if(!letters.length||letters.length>8||letters.some(c=>
-      !/^[A-Za-z0-9]$/.test(c)&&(!Scripts.byCode.has(c.codePointAt(0))||!/[\p{Letter}\p{Number}]/u.test(c))))
-      throw Error('Enter up to eight plain letters or digits without spaces. Leave the label blank for a line of text.');
+  async function search(base,label,im,progress=()=>{},enabled=true){
+    const text=label.normalize('NFC'),letters=Ligatures.units(text,enabled);
+    if(!letters.length||[...text].length>8||letters.some(([u])=>{
+      if(u<0||skeleton.joins[u])return false;
+      const c=String.fromCodePoint(u);
+      return !/^[A-Za-z0-9]$/.test(c)&&(!Scripts.byCode.has(u)||!/[\p{Letter}\p{Number}]/u.test(c));
+    }))throw Error('Try a single letter, a supported ligature or up to eight characters without spaces.');
     const ref=reference(im),random=Writer.rng(ref.hash);
     const best=[],seen=new Set();
     let tested=0;
