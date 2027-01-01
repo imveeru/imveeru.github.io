@@ -20,7 +20,9 @@ function fitPage(){
   const width=page.getBoundingClientRect().width*.98;
   const css=getComputedStyle(page);
   probe.style.setProperty('--size','24px');
-  probe.style.lineHeight='1.25';
+  const spacing=/[अ-ॿঀ-৿஀-௿ก-๛]/u.test(page.textContent)?1.53:1.25;
+  paper.style.setProperty('--spacing',spacing+'em');
+  probe.style.lineHeight=String(spacing);
   probe.style.width=width+'px';
   probe.style.fontFamily=css.fontFamily;
   probe.style.fontFeatureSettings=css.fontFeatureSettings;
@@ -39,7 +41,7 @@ function fitPage(){
       const size=(lo+hi)/2;
       probe.style.fontSize=size+'px';
       const h=probe.getBoundingClientRect().height;
-      if(h<=height+1 && h<=size*(hand?1.25:1.26)*limit+1 && probe.scrollWidth<=width+1)lo=size;
+      if(h<=height+1 && h<=size*(hand?spacing:1.26)*limit+1 && probe.scrollWidth<=width+1)lo=size;
       else hi=size;
     }
     return lo;
@@ -112,6 +114,7 @@ page.addEventListener('keydown',e=>{if(e.key==='Escape')page.blur()});
 $('scale').oninput=setSize;
 mode.addEventListener('change',showMode);
 $('reset').addEventListener('click',()=>{
+  page.lang='';
   page.textContent=original;
   mode.value=items[0].dataset.key;
   $('scale').value=100;
@@ -201,6 +204,8 @@ function configure(v){
 }
 $('adjust').addEventListener('click',()=>{
   $('fitNote').textContent='';
+  const word=page.innerText.match(/[Ѐ-ԯऀ-ॿঀ-৿஀-௿ก-๛]+/u)?.[0];
+  $('smallPreview').textContent=word||'Make it yours';
   configure(style);
 });
 $('custom').addEventListener('close',()=>{
@@ -252,7 +257,12 @@ $('fit').onclick=async()=>{
     }else fit=Sample.describe($('prompt').value);
     const matched=Tratto.style(fit.key==='print'?'Print':'Everyday',candidate.seed);
     for(const [id] of settings)matched[id]=fit.v[id];
-    if(file&&/^[a-zA-Z0-9]$/.test(ch))fitCharacter(matched,ch,fit);
+    if(file&&ch){
+      const simple=/^[a-zA-Z0-9]$/.test(ch);
+      if(!simple&&(!Scripts.byCode.has(ch.codePointAt(0))||!/^[\p{Letter}\p{Number}]$/u.test(ch)))
+        throw Error('Use one base letter or digit, or leave the label blank.');
+      fitCharacter(matched,ch,fit);
+    }
     if(!$('custom').open)return;
     configure(matched);
     $('fitNote').textContent='Preview updated. Apply to use this hand.';
@@ -300,6 +310,7 @@ function previewSample(i){
   typing=false;
   markSample(i);
   const button=pills[i];
+  page.lang=button?.lang||'';
   page.textContent=button?button.dataset.sample:original;
   if(button)reveal(button);
   else track.scrollLeft=0;
@@ -309,6 +320,7 @@ pills.forEach((button,i)=>button.onclick=()=>previewSample(i));
 page.addEventListener('input',()=>{typing=true;markSample(-1)});
 restoreText.onclick=()=>{
   if(savedText===null)return;
+  page.lang='';
   page.textContent=savedText;
   savedText=null;
   restoreText.hidden=true;

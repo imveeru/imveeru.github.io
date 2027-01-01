@@ -137,7 +137,22 @@ function fitCharacter(v,ch,im){
     const g=Tratto.make({...v,z})(ch.charCodeAt(0),0),[x,y,x1,y1]=g.box;
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,16,16);
     ctx.scale(16/(x1-x),-16/(y1-y));ctx.translate(-x,-y1);ctx.beginPath();
-    for(const path of g.paths){ctx.moveTo(...path[0]);for(let p of path)ctx.lineTo(...p);ctx.closePath()}
+    for(const path of g.paths){
+      // Resolve implicit TrueType midpoints, including closed off-curve loops.
+      const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const first=path[0],last=path.at(-1);
+      const start=first[2]?first:last[2]?last:mid(last,first);
+      ctx.moveTo(start[0],start[1]);
+      for(let i=0;i<path.length;i++){
+        const a=path[i],b=path[(i+1)%path.length];
+        if(a[2])ctx.lineTo(a[0],a[1]);
+        else{
+          const end=b[2]?b:mid(a,b);
+          ctx.quadraticCurveTo(a[0],a[1],end[0],end[1]);
+        }
+      }
+      ctx.closePath();
+    }
     ctx.fill();let d=ctx.getImageData(0,0,16,16).data,s=0;
     for(let i=0;i<256;i++)s+=(target[i]-d[4*i+3]/255)**2;
     if(s<best){best=s;found=z}
