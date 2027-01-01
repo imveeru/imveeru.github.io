@@ -22,12 +22,12 @@
 <link rel="preload" as="font" type="font/woff2" href="Inter.woff2" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tratto Display", "url": "https://veeramanohar.in/tratto-display/", "description": "Create a handwriting font for English, Tamil, Hindi, Bengali, Thai, Russian and more. Try new styles, tune the pen and download a custom TTF. Your handwriting stays on your device.", "inLanguage": "en", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and OpenType support", "image": "https://veeramanohar.in/tratto-display/preview.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="mark.svg?v=12" type="image/svg+xml">
-<link rel="preload" as="font" type="font/woff2" href="fonts/TrattoDisplay-Regular.woff2?v=12" crossorigin>
-<link rel="stylesheet" href="style.css?v=12">
-<script src="decoder.js?v=12" defer></script>
-<script src="match.js?v=12" defer></script>
-<script src="main.js?v=12" defer></script>
+<link rel="icon" href="mark.svg?v=14" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="fonts/TrattoDisplay-Regular.woff2?v=14" crossorigin>
+<link rel="stylesheet" href="style.css?v=14">
+<script src="decoder.js?v=14" defer></script>
+<script src="match.js?v=14" defer></script>
+<script src="main.js?v=14" defer></script>
 </head>
 <body class="hand">
 <header class="nav">
@@ -79,22 +79,35 @@ just for you.</div>
     <button class="nudge back" aria-label="Previous examples" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="samples" id="samples">
     <button type="button" lang="en" aria-pressed="false" aria-controls="specimen" data-joins data-sample="Coffee after five?&#10;I’ll bring waffles to the office.">Coffee after five?</button>
+    <button type="button" lang="en" aria-pressed="false" aria-controls="specimen" data-sample="₹250 × 3 = ₹750&#10;10% off → ₹675&#10;Paid ✓">₹250 × 3</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Dear Amma,&#10;I made your dosa today.&#10;It tasted like home.">Dear Amma,</button>
     <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="அம்மா,&#10;இன்று தோசை செய்தேன்.&#10;உன் நினைவு வந்தது.">அம்மா,</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="௧௨:௩௦ மணிக்கு&#10;சாப்பிடலாம்!">௧௨:௩௦</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Bread &amp; milk&#10;6 eggs, 2 lemons&#10;Something sweet">Bread &amp; milk</button>
     <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="शाम की बारिश।&#10;एक कप चाय पिएँ?">चाय पिएँ?</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="₹२५० × ३ = ₹७५०&#10;छूट के बाद ₹६७५">₹२५० × ३</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Meet at 6?&#10;I’ll save you a seat.">Meet at 6?</button>
     <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="প্রিয় বন্ধু,&#10;শীঘ্রই দেখা হবে।">প্রিয় বন্ধু,</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="৳২৫ × ৪ = ৳১০০&#10;হিসাব ঠিক আছে।">৳২৫ × ৪</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Happy birthday!&#10;Make a big wish.">Happy birthday!</button>
     <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="คิดถึงนะ&#10;ไว้เจอกันพรุ่งนี้">คิดถึงนะ</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="฿๒๕ × ๔ = ฿๑๐๐&#10;ขอบคุณค่ะ">฿๒๕ × ๔</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Madras, 1998&#10;An old photo, a sea breeze&#10;and your crooked smile.">Madras, 1998</button>
     <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="До завтра!&#10;Я принесу кофе.">До завтра!</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="250 ₽ × 3 = 750 ₽&#10;Оплачено ✓">250 ₽ × 3</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Just one more page,&#10;then I’ll sleep.">Just one more</button>
+    <button type="button" lang="en" aria-pressed="false" aria-controls="specimen" data-sample="½ cup of milk&#10;2¼ cups of flour&#10;Bake at 180°C">½ cup of milk</button>
+    <button type="button" lang="en" aria-pressed="false" aria-controls="specimen" data-sample="x² + y² = 25&#10;√25 = 5&#10;π ≈ 3.14">x² + y²</button>
+    <button type="button" lang="en" aria-pressed="false" aria-controls="specimen" data-sample="11:11 on 22/02&#10;Make a wish!">11:11</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="With love,&#10;Meera">With love,</button>
     <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="पाऊस आला!&#10;भजी करूया का?">पाऊस आला!</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="₹२५ × ४ = ₹१००&#10;हिशोब झाला!">₹२५ × ४</button>
     <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="До зустрічі!&#10;Не забудь парасольку.">До зустрічі!</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="250 ₴ × 3 = 750 ₴&#10;Сплачено ✓">250 ₴ × 3</button>
     <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="नमस्ते साथी,&#10;भोलि भेटौँला।">नमस्ते</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="१२:३० बजे भेटौँ।">१२:३०</button>
     <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Добро утро!&#10;Кафето е готово.">Добро утро</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="½ чаша мляко&#10;180°C за 25 минути">½ чаша</button>
     <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-joins data-sample="ஸ்ரீரங்கம் போகலாம்.&#10;குடும்பத்துடன் ஒரு நாள்!">ஸ்ரீரங்கம்</button>
     <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-joins data-sample="मेरी पहली कक्षा&#10;और एक नया मित्र।">पहली कक्षा</button>
     <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-joins data-sample="प्रिय मित्रा,&#10;उद्या भेटूया!">प्रिय मित्रा</button>
@@ -167,33 +180,35 @@ just for you.</div>
 <dialog id="about" aria-labelledby="aboutTitle"><div class="inside"><header><h2 id="aboutTitle">About Tratto Display</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p>Write a note. Tap <b>New hand</b> until one feels like you, or try a sample of your own writing in <b>Customize</b>.</p>
 <section class="hands" aria-label="Sample the pen model">
 <div class="field"><strong>One shape, six hands</strong><button id="moreHands" type="button">Resample</button></div>
-<div id="letters" role="group" aria-label="Choose a letter or a ligature"></div>
+<div id="letters" role="group" aria-label="Choose a letter, number, symbol or ligature"></div>
 <div id="hands" role="group" aria-label="Apply a hand"></div>
 <p class="note">Pick a shape to use that hand in your note.</p>
 </section>
-<p>Everyday picks up little habits from real handwriting, like tracing back over a stem. Print keeps things steadier. Each seed gives the 96 KB model a different hand. Some letters, marks and combinations use prepared paths.</p>
-<p class="note">Your image stays in your browser. Your TTF includes ligatures and contextual alternates. Your app controls optional joins.</p>
-<a class="license" href="pen.html">Follow the pen</a> · <a class="license" href="hands.png" target="_blank" rel="noopener">Compare hands</a> · <a class="license" href="ligatures.png" target="_blank" rel="noopener">Ligatures</a> · <a class="license" href="comparison.png" target="_blank" rel="noopener">Before and after</a> · <a class="license" href="languages.png" target="_blank" rel="noopener">Language samples</a> · <a class="license" href="notices.txt" target="_blank" rel="noopener">Licenses and credits</a></div></dialog>
+<p>Everyday can double back over a stem or leave a loop open. Print keeps a steadier line. The 114 KB model learns how the pen moves, right down to the curve of a 2 or the flick of a comma. Some shapes use prepared paths.</p>
+<p class="note">Your image stays in your browser. Your TTF includes ligatures and contextual alternates. Your app controls optional joins and tabular numbers.</p>
+<a class="license" href="pen.html">Follow the pen</a> · <a class="license" href="notation.png" target="_blank" rel="noopener">Numbers and symbols</a> · <a class="license" href="pressure.png" target="_blank" rel="noopener">Pressure test</a> · <a class="license" href="hands.png" target="_blank" rel="noopener">Compare hands</a> · <a class="license" href="ligatures.png" target="_blank" rel="noopener">Ligatures</a> · <a class="license" href="comparison.png" target="_blank" rel="noopener">Before and after</a> · <a class="license" href="languages.png" target="_blank" rel="noopener">Language samples</a> · <a class="license" href="notices.txt" target="_blank" rel="noopener">Licenses and credits</a></div></dialog>
 <dialog id="downloads" aria-labelledby="downloadsTitle"><div class="inside"><header><h2 id="downloadsTitle">Download Tratto Display</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p>Keep the handwriting on screen, or get both starting styles.</p>
 <button class="primary wide" id="saveHand" disabled>Save this hand as TTF</button>
-<h3>Everyday and Print</h3><a class="file" href="downloads/Tratto-Display-Compact.zip" download><strong>Compact pair</strong><span>TTF + WOFF2 · 2.2 MB</span></a><a class="file" href="downloads/Tratto-Display.zip" download><strong>Full family</strong><span>Includes OTF and variable · 25.0 MB</span></a><p class="note">Open a TTF or OTF and choose Install. Use WOFF2 on websites. Enable standard ligatures and contextual alternates in your app.</p></div></dialog>
+<h3>Everyday and Print</h3><a class="file" href="downloads/Tratto-Display-Compact.zip" download><strong>Compact pair</strong><span>TTF + WOFF2 · 2.4 MB</span></a><a class="file" href="downloads/Tratto-Display.zip" download><strong>Full family</strong><span>Includes OTF and variable · 27.5 MB</span></a><p class="note">Open a TTF or OTF and choose Install. Use WOFF2 on websites. Enable standard ligatures and contextual alternates in your app.</p></div></dialog>
 <dialog id="custom" aria-labelledby="customTitle"><div class="inside"><header><h2 id="customTitle">Customize your hand</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><form id="tune">
 <div id="smallPreview" aria-live="off">Make it yours</div>
 <div class="rangeGroup"></div>
 <button type="button" role="switch" aria-checked="true" aria-describedby="joinNote" id="joinSwitch">Optional ligatures<span aria-hidden="true"></span></button>
 <p class="note" id="joinNote">Preview joins like ff and ст. Required forms stay together.</p>
+<button type="button" role="switch" aria-checked="false" aria-describedby="figureNote" id="figureSwitch">Equal-width digits<span aria-hidden="true"></span></button>
+<p class="note" id="figureNote">Line up numbers in columns. In other apps, turn on Tabular Figures.</p>
 <label class="field">Seed<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" id="seed" maxlength="48" autocomplete="off" required></label>
 <div id="replay" hidden><span>Reuse this seed to restore the match.</span><button type="button" id="copySeed">Copy seed</button></div>
 <button type="button" id="match" aria-expanded="false" aria-controls="matchBody">Match your handwriting</button><div id="matchBody" hidden>
-<p class="note">Draw a letter or digit, upload handwriting, or describe your style. Everything stays on this device.</p>
+<p class="note">Draw a letter, number or symbol, upload handwriting, or describe your style. Everything stays on this device.</p>
 <label class="field vertical">Description<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" type="text" id="prompt" placeholder="Neat, narrow, slightly right" maxlength="250"></label>
 <div class="field fileActions"><button class="secondary" type="button" id="drawSample" aria-expanded="false" aria-controls="padArea">Draw a sample</button><input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" hidden id="photo" aria-label="Handwriting image" type="file" accept="image/png,image/jpeg,image/webp"><button class="secondary wide" type="button" id="chooseFile">Upload image</button></div>
 <div id="padArea" hidden>
-<canvas width="800" height="360" id="pad" aria-label="Write a letter or digit here"></canvas>
+<canvas width="800" height="360" id="pad" aria-label="Write a letter, number or symbol here"></canvas>
 <div class="padActions"><span>Write with a finger, mouse, or pen</span><button id="clearPad" type="button">Clear</button></div></div>
 <div class="padActions" id="fileInfo" hidden><span id="fileName"></span><button hidden id="removeFile" type="button">Remove</button></div>
 <label class="field" id="character" hidden>What did you write?<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" type="text" id="letter" aria-describedby="labelHelp" maxlength="8" placeholder="4, Aa, க, क…"></label>
-<p class="note" id="labelHelp" hidden>Try a letter, a ligature like ffi or க்ஷ, or up to eight characters. Leave blank for a longer note.</p>
+<p class="note" id="labelHelp" hidden>Try 42, @, ₹, ffi or க்ஷ. Use up to eight characters without spaces. Leave blank for a longer note.</p>
 <button id="fit" type="button" class="secondary wide">Match style</button><span id="fitNote" role="status"></span>
 <div id="pair" hidden><figure><canvas id="inputInk" width="340" height="176"></canvas><figcaption>Your sample</figcaption></figure><figure><canvas id="outputInk" width="340" height="176"></canvas><figcaption>Tratto</figcaption></figure></div></div>
 <button type="submit" class="primary wide">Apply changes</button></form></div></dialog>

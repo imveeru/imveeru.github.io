@@ -270,3 +270,32 @@ Creative Commons Attribution 4.0. https://creativecommons.org/licenses/by/4.0/
 Tratto normalizes and registers stylus coordinates, fits gesture variations
 and estimates repeat statistics from the two sessions of 40 training writers.
 No source recordings are included.
+
+Additional tablet recordings used in Tratto Display 10
+Each dataset is licensed under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Md Roton Ahmed, Md Abdur Rahim, Md. Rifat Zaman, Riaz-ul-Haque Mian,
+Md. Toukir Ahmed and Abu Saleh Musa Miah (2026). BDSHWA, Bengali–English
+Online Handwriting Dataset for Forensic Biometric Analysis, Mendeley Data,
+v1. https://doi.org/10.17632/99t9jhvksv.1
+We split and normalized strokes to learn relative pressure and speed.
+
+Williams, B. (2006). Character Trajectories. UCI Machine Learning Repository.
+https://doi.org/10.24432/C58G7V
+We integrated planar velocities and used relative speed for training.
+
+Udayan Baruah and Shyamanta Hazarika. Online Handwritten Assamese Characters
+Dataset. UCI Machine Learning Repository. https://doi.org/10.24432/C50C8Q
+We aligned recordings, selected compatible forms and fit variation modes.
+No source recordings are redistributed. No endorsement is implied.
+
+Additional pen recordings for Tratto Display 11
+
+E. Alpaydin and Fevzi Alimoglu (1998). Pen-Based Recognition of Handwritten
+Digits. UCI Machine Learning Repository. https://doi.org/10.24432/C5MG6K
+Creative Commons Attribution 4.0. https://creativecommons.org/licenses/by/4.0/
+We normalized original tablet paths, clustered stroke constructions and fit
+variations to aligned samples. We also used the UJI dataset credited above
+to learn punctuation and small deviations from smooth pen paths.
+No source recordings are included.

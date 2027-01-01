@@ -118,6 +118,7 @@ $('reset').addEventListener('click',()=>{
   mode.value=items[0].dataset.key;
   $('scale').value=100;
   page.style.removeProperty('--joins');
+  page.style.removeProperty('--tabular');
   showMode();
 });
 document.querySelectorAll('[data-dialog]').forEach(btn=>{
@@ -211,6 +212,16 @@ function configure(v){
 }
 // Optional joins are a preview preference, independent of the writer
 // seed. Application settings control the same OpenType feature on export.
+const figureSwitch=$('figureSwitch');
+const tabularOn=()=>figureSwitch.getAttribute('aria-checked')==='true';
+function previewFigures(value){
+  figureSwitch.setAttribute('aria-checked',String(value));
+  $('smallPreview').style.setProperty('--tabular',value?'1':'0');
+}
+figureSwitch.onclick=()=>{
+  previewFigures(!tabularOn());
+  $('smallPreview').textContent=({ta:'௧௨௩௪௫௬௭௮௯௦',bn:'১২৩৪৫৬৭৮৯০',th:'๑๒๓๔๕๖๗๘๙๐',hi:'१२३४५६७८९०',mr:'१२३४५६७८९०',ne:'१२३४५६७८९०'})[locale]||'1234567890';
+};
 const joinSwitch=$('joinSwitch');
 const joinsOn=()=>joinSwitch.getAttribute('aria-checked')==='true';
 function previewJoins(value){
@@ -219,6 +230,7 @@ function previewJoins(value){
 }
 joinSwitch.onclick=()=>{invalidate();previewJoins(!joinsOn())};
 $('adjust').addEventListener('click',()=>{
+  previewFigures(page.style.getPropertyValue('--tabular')==='1');
   previewJoins(page.style.getPropertyValue('--joins')!=='0');
   $('fitNote').textContent='';
   const examples={en:'Coffee after five',ta:'ஸ்ரீரங்கம்',hi:'मेरी कक्षा',mr:'प्रिय मित्रा',
@@ -248,6 +260,7 @@ $('seed').oninput=()=>{
 $('tune').onsubmit=e=>{
   e.preventDefault();
   clearTimeout(previewTimer);
+  page.style.setProperty('--tabular',tabularOn()?'1':'0');
   page.style.setProperty('--joins',joinsOn()?'1':'0');
   setSize();
   $('custom').close();
@@ -394,7 +407,7 @@ $('fit').onclick=async()=>{
       detail='Preview updated. Compared 1,536 hands and refined the closest eight.';
     }else{
       matched=Matching.infer(fit,candidate.seed);
-      if(file||drawing)detail='Preview updated from overall handwriting. Add a letter label for a closer match.';
+      if(file||drawing)detail='Preview updated from overall handwriting. Label the sample for a closer match.';
     }
     if(!$('custom').open||id!==matchId)return;
     matched.matched=true;
@@ -555,7 +568,7 @@ function resample(){
     button.onclick=()=>{$('about').close();draw(v)};
   }
 }
-for(const ch of [...'4aகकকกя','ff','ffi','ஸ்ரீ','क्ष','ক্ষ','ฤๅ','ст']){
+for(const ch of [...'4aகकকกя27@₹%½✓','ff','ffi','ஸ்ரீ','क्ष','ক্ষ','ฤๅ','ст']){
   const button=document.createElement('button');
   button.type='button';button.textContent=ch;
   button.setAttribute('aria-pressed',String(ch===proofLetter));

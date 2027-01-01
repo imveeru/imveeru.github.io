@@ -254,13 +254,14 @@ const Matching=(()=>{
   }
   // Match the whole writer, including habits and learned pen coordinates.
   // Keep the seed intact through the second pass so the result is replayable.
+  const coverage=new Set(skeleton.plan.map(([u])=>u).filter(u=>u>0));
   async function search(base,label,im,progress=()=>{},enabled=true){
     const text=label.normalize('NFC'),letters=Ligatures.units(text,enabled);
     if(!letters.length||[...text].length>8||letters.some(([u])=>{
       if(u<0||skeleton.joins[u])return false;
       const c=String.fromCodePoint(u);
-      return !/^[A-Za-z0-9]$/.test(c)&&(!Scripts.byCode.has(u)||!/[\p{Letter}\p{Number}]/u.test(c));
-    }))throw Error('Try a single letter, a supported ligature or up to eight characters without spaces.');
+      return !(coverage.has(u)||Scripts.byCode.has(u))||!/[\p{L}\p{N}\p{P}\p{S}]/u.test(c);
+    }))throw Error('Try a letter, digit, symbol or ligature. Use up to eight supported characters without spaces.');
     const ref=reference(im),random=Writer.rng(ref.hash);
     const best=[],seen=new Set();
     let tested=0;

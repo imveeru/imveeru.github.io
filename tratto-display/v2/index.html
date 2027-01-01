@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tratto Display | Handwritten Pages</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Write and draw on textured paper with Tratto Display. Turn your notes into realistic handwritten pages and save them as PDF, JPG or PNG.">
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="top">
+  <div class="identity">
+    <span class="brand">Tratto</span><i class="divider"></i>
+    <button class="fileTrigger" id="fileBtn" aria-label="Document menu" aria-haspopup="true"><span id="title">Sunday by the sea</span><i data-i="down"></i></button>
+    <span id="status" role="status" aria-label="Saved on this device" title="Saved on this device"><i data-i="cloud"></i></span>
+  </div>
+  <nav id="tools" aria-label="Editing tools" class="segmented">
+    <button data-tool="type" aria-pressed="true" title="Type"><i data-i="type"></i><span>Type</span></button>
+    <button data-tool="draw" aria-pressed="false" title="Draw"><i data-i="pencil"></i><span>Draw</span></button>
+    <button data-tool="erase" aria-pressed="false" title="Erase drawing strokes"><i data-i="erase"></i><span>Erase</span></button>
+  </nav>
+  <div class="end">
+    <button class="iconBtn" id="undo" title="Undo" aria-label="Undo" disabled><i data-i="undo"></i></button>
+    <button class="iconBtn" id="redo" title="Redo" aria-label="Redo" disabled><i data-i="redo"></i></button>
+    <i class="divider"></i>
+    <button class="primary" id="export"><i data-i="download"></i>Export</button>
+    <button class="iconBtn mobile" id="openStyle" aria-label="Show settings"><i data-i="sliders"></i></button>
+  </div>
+</header>
+<main>
+  <section class="workspace" aria-label="Writing desk">
+    <div id="scroll" tabindex="-1">
+      <div id="stack"></div>
+    </div>
+    <div class="inkbar float" id="inkbar" role="group" aria-label="Ink color">
+      <div id="colors"></div><i class="divider"></i>
+      <button id="pickInk" title="More ink colors" class="inkMore" aria-label="More ink colors"><i data-i="plus"></i></button>
+    </div>
+    <div id="penBar" class="float" hidden>
+      <i data-i="pencil"></i><label for="penWidth">Pen</label><input type="range" id="penWidth" min=".5" max="9" step=".25" value="1.5"><output for="penWidth" id="penLabel"></output>
+    </div>
+    <div class="counter float"><button id="pageCount" title="View pages" aria-label="View pages">1 / 1</button><i class="divider"></i><button id="add" title="Add blank page" class="iconBtn" aria-label="Add blank page"><i data-i="plus"></i></button></div>
+    <div class="zoom float"><button id="out" title="Zoom out" class="iconBtn" aria-label="Zoom out"><i data-i="minus"></i></button><button id="zoom" aria-label="Zoom options">90%</button><button id="in" class="iconBtn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button></div>
+    <div class="loading" id="loading">Loading handwriting…</div>
+    <textarea id="editor" aria-label="Document text" wrap="off" aria-multiline="true" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="sentences"></textarea>
+  </section>
+  <div class="veil" id="veil" hidden></div>
+  <aside id="inspector" aria-label="Document settings">
+    <div class="tabs" role="tablist" aria-label="Inspector">
+      <button id="styleTab" aria-controls="settings" role="tab" aria-selected="true"><i data-i="sliders"></i>Style</button>
+      <button id="pageTab" aria-controls="pages" role="tab" aria-selected="false"><i data-i="pages"></i>Pages<span id="num">1</span></button>
+      <button class="iconBtn mobile" id="closeStyle" aria-label="Close settings"><i data-i="x"></i></button>
+    </div>
+    <div id="settings" class="panel" role="tabpanel" aria-labelledby="styleTab">
+      <section>
+        <h2>Handwriting</h2>
+        <div class="row"><button id="hand" class="field wide" aria-label="Handwriting style"><span id="handName">Everyday</span><i data-i="down"></i></button>
+          <button id="shuffle" class="field square" title="Generate a new hand" aria-label="Generate a new hand"><i data-i="shuffle"></i></button>
+        </div>
+        <div class="row">
+          <div class="field stepper wide">
+            <button class="iconBtn" id="smaller" title="Decrease font size" aria-label="Decrease font size"><i data-i="minus"></i></button>
+            <label><input id="size" inputmode="decimal" value="21" maxlength="4" aria-label="Font size in points"><span>pt</span></label>
+            <button class="iconBtn" id="larger" title="Increase font size" aria-label="Increase font size"><i data-i="plus"></i></button>
+          </div>
+          <div class="pair field">
+            <button aria-pressed="false" id="under" title="Underline (Ctrl/⌘ U)" aria-label="Underline"><i data-i="underline"></i></button>
+            <button aria-pressed="false" id="strike" title="Strikethrough (Ctrl/⌘ Shift X)" aria-label="Strikethrough"><i data-i="strike"></i></button>
+          </div>
+        </div>
+        <div class="control"><label for="line">Line spacing</label><input type="range" id="line" min="1.1" max="2.4" step=".05"><output for="line" id="lineLabel"></output></div>
+        <div class="control"><label for="tracking">Letter spacing</label><input type="range" id="tracking" min="-0.5" max="4" step=".1"><output for="tracking" id="trackingLabel"></output></div>
+      </section>
+      <section>
+        <h2>Page setup</h2>
+        <div class="row">
+          <button class="field wide" id="sizeBtn" aria-label="Page size"><span id="sizeName">A4</span><i data-i="down"></i></button>
+          <div class="pair field orient">
+            <button id="portrait" title="Portrait" aria-label="Portrait" aria-pressed="true"><i data-i="portrait"></i></button>
+            <button id="landscape" title="Landscape" aria-label="Landscape" aria-pressed="false"><i data-i="landscape"></i></button>
+          </div>
+        </div>
+        <div class="control"><label for="margin">Margins</label><input type="range" id="margin" min="8" max="32" step="1"><output for="margin" id="marginLabel"></output></div>
+      </section>
+      <section id="paper">
+        <h2>Paper</h2>
+        <div id="patterns" class="patterns"></div>
+        <div class="swatchLine"><span>Color</span><div id="tints" role="group" aria-label="Paper color"></div></div>
+        <div class="control"><label for="grain">Texture</label><input type="range" id="grain" min="0" max="100" step="1"><output for="grain" id="grainLabel"></output></div>
+        <div class="control"><label for="light">Lighting</label><input type="range" id="light" min="0" max="100" step="1"><output for="light" id="lightLabel"></output></div>
+      </section>
+    </div>
+    <div id="pages" class="panel" hidden role="tabpanel" aria-labelledby="pageTab">
+      <div class="row"><button class="field wide addPage" id="addPanel"><i data-i="plus"></i>Add page</button><button class="field square" id="pageBreak" title="Insert page break at cursor" aria-label="Insert page break at cursor"><i data-i="break"></i></button></div>
+      <div id="thumbs"></div>
+    </div>
+  </aside>
+</main>
+<div id="popover" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="sheet"><div id="dialogBody"></div></dialog>
+<input type="file" id="projectFile" accept=".tratto,.json" hidden>
+<script src="icons.js"></script>
+<script src="paper.js"></script>
+<script src="render.js"></script>
+<script src="camera.js"></script>
+<script src="export.js"></script>
+<script src="journal.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
