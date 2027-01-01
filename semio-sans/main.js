@@ -306,7 +306,18 @@ function setupFilm(){
     if(video.paused)startFilm();
     else video.pause();
   }
-  document.querySelector('.watch').addEventListener('click',startFilm);
+  document.querySelector('.watch').addEventListener('click',()=>{
+    // Pick a cut on open. Rotating mid-film should never interrupt playback.
+    const portrait=matchMedia('(orientation: portrait)').matches;
+    const src=portrait?video.dataset.tall:video.dataset.wide;
+    dialog.classList.toggle('portraitCut',portrait);
+    video.width=portrait?1080:1920;
+    video.height=portrait?1920:1080;
+    error.href=src;
+    error.hidden=true;
+    if(video.getAttribute('src')!==src||video.error)video.src=src;
+    startFilm();
+  });
   dialog.addEventListener('close',()=>{
     video.pause();
     if(video.readyState)video.currentTime=0;
@@ -329,7 +340,6 @@ function setupFilm(){
   play.onclick=video.onclick=togglePlayback;
   video.onpause=video.onplay=video.onended=updatePlayer;
   video.onerror=()=>{error.hidden=false};
-  video.querySelector('source').onerror=video.onerror;
   video.ontimeupdate=()=>{
     const t=video.currentTime;
     seek.value=t;

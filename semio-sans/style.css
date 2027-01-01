@@ -227,3 +227,16 @@ input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:line
  .screen:not(:fullscreen) .transport{position:static;width:96%;background:none}
  .screen.idle:not(:fullscreen) .transport{opacity:1;pointer-events:auto}
 }
+
+/* Keep controls outside the portrait frame and leave room for captions. */
+#film.portraitCut{width:min(94vw,calc(50svh - 28px),610px);max-width:95vw}
+#film.portraitCut .screen:not(:fullscreen){aspect-ratio:auto;grid-template-rows:auto 46px;grid-template-columns:minmax(0,1fr)}
+#film.portraitCut .screen:not(:fullscreen) video{height:auto;aspect-ratio:9/16}
+#film.portraitCut .screen:not(:fullscreen) .transport{position:static;width:96%;opacity:1;pointer-events:auto;background:none;gap:3px;padding:2px 4px}
+#film.portraitCut .duration{display:none}
+#film.portraitCut video::cue{font-size:clamp(14px,2.1svh,21px)}
+@media(max-height:530px){
+ #film.portraitCut .time{display:none}
+ #film.portraitCut .screen:not(:fullscreen) .transport{gap:0;padding:0}
+ #film.portraitCut .transport button{min-width:26px}
+}

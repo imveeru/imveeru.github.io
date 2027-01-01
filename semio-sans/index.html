@@ -24,9 +24,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="mark.svg?v=7" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="fonts/SemioSans.woff2?v=4.4" crossorigin>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 
-<script src="main.js?v=9" defer></script>
+<script src="main.js?v=10" defer></script>
 </head>
 <body class="cue">
 <header class="nav">
@@ -117,8 +117,8 @@ tomorrow at 9:17?</div>
 
 <dialog id="film" aria-label="Semio Sans. See what you mean.">
   <div class="screen">
-    <video width="1920" height="1080" playsinline preload="none" aria-label="Semio Sans showreel" tabindex="0">
-      <source src="media/Semio-Sans.mp4" type="video/mp4">
+    <video width="1920" height="1080" playsinline preload="none" aria-label="Semio Sans showreel" tabindex="0"
+      data-wide="media/Semio-Sans.mp4" data-tall="media/Semio-Sans-Vertical.mp4">
       <track kind="captions" label="English" srclang="en" src="media/Semio-Sans.en.vtt">
     </video>
     <button class="close" aria-label="Close film" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
