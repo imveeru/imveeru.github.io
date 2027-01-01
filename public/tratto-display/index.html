@@ -22,16 +22,35 @@
 <link rel="preload" as="font" type="font/woff2" href="Inter.woff2" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tratto Display", "url": "https://veeramanohar.in/tratto-display/", "description": "Create a handwriting font for English, Tamil, Hindi, Bengali, Thai, Russian and more. Try new styles, tune the pen and download a custom TTF. Your handwriting stays on your device.", "inLanguage": "en", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript and OpenType support", "image": "https://veeramanohar.in/tratto-display/preview.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="mark.svg?v=9" type="image/svg+xml">
-<link rel="preload" as="font" type="font/woff2" href="fonts/TrattoDisplay-Regular.woff2?v=9" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
-<script src="decoder.js?v=9" defer></script>
-<script src="match.js?v=9" defer></script>
-<script src="main.js?v=9" defer></script>
+<link rel="icon" href="mark.svg?v=10" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="fonts/TrattoDisplay-Regular.woff2?v=10" crossorigin>
+<link rel="stylesheet" href="style.css?v=10">
+<script src="decoder.js?v=10" defer></script>
+<script src="match.js?v=10" defer></script>
+<script src="main.js?v=10" defer></script>
 </head>
 <body class="hand">
 <header class="nav">
 <h1>Tratto Display</h1>
+<div class="language">
+<button type="button" id="language" aria-haspopup="menu" aria-controls="languages" aria-expanded="false" aria-label="Language, English">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.35" ry="9.25"/><path d="M3 12h18"/></svg>
+<span id="languageName">English</span>
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+</button>
+<div id="languages" role="menu" aria-label="Choose writing language" hidden>
+
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="true" data-lang="en" aria-label="English">English<span lang="en" aria-hidden="true">English</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="ta" aria-label="Tamil">Tamil<span lang="ta" aria-hidden="true">தமிழ்</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="hi" aria-label="Hindi">Hindi<span lang="hi" aria-hidden="true">हिन्दी</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="bn" aria-label="Bengali">Bengali<span lang="bn" aria-hidden="true">বাংলা</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="mr" aria-label="Marathi">Marathi<span lang="mr" aria-hidden="true">मराठी</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="ne" aria-label="Nepali">Nepali<span lang="ne" aria-hidden="true">नेपाली</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="th" aria-label="Thai">Thai<span lang="th" aria-hidden="true">ภาษาไทย</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="ru" aria-label="Russian">Russian<span lang="ru" aria-hidden="true">Русский</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="uk" aria-label="Ukrainian">Ukrainian<span lang="uk" aria-hidden="true">Українська</span></button>
+<button type="button" role="menuitemradio" tabindex="-1" aria-checked="false" data-lang="bg" aria-label="Bulgarian">Bulgarian<span lang="bg" aria-hidden="true">Български</span></button>
+</div></div>
 <nav><button data-dialog="about">About</button><button class="primary" data-dialog="downloads">Download</button></nav>
 </header>
 <main>
@@ -60,22 +79,76 @@ just for you.</div>
     <button class="nudge back" aria-label="Previous examples" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="samples" id="samples">
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Dear Amma,&#10;I made your dosa today.&#10;It tasted like home.">Dear Amma,</button>
-    <button type="button" lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="அம்மா,&#10;இன்று தோசை செய்தேன்.&#10;உன் நினைவு வந்தது.">அம்மா,</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="அம்மா,&#10;இன்று தோசை செய்தேன்.&#10;உன் நினைவு வந்தது.">அம்மா,</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Bread &amp; milk&#10;6 eggs, 2 lemons&#10;Something sweet">Bread &amp; milk</button>
-    <button type="button" lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="शाम की बारिश।&#10;एक कप चाय पिएँ?">चाय पिएँ?</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="शाम की बारिश।&#10;एक कप चाय पिएँ?">चाय पिएँ?</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Meet at 6?&#10;I’ll save you a seat.">Meet at 6?</button>
-    <button type="button" lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="প্রিয় বন্ধু,&#10;শীঘ্রই দেখা হবে।">প্রিয় বন্ধু,</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="প্রিয় বন্ধু,&#10;শীঘ্রই দেখা হবে।">প্রিয় বন্ধু,</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Happy birthday!&#10;Make a big wish.">Happy birthday!</button>
-    <button type="button" lang="th" aria-pressed="false" aria-controls="specimen" data-sample="คิดถึงนะ&#10;ไว้เจอกันพรุ่งนี้">คิดถึงนะ</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="คิดถึงนะ&#10;ไว้เจอกันพรุ่งนี้">คิดถึงนะ</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Madras, 1998&#10;An old photo, a sea breeze&#10;and your crooked smile.">Madras, 1998</button>
-    <button type="button" lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="До завтра!&#10;Я принесу кофе.">До завтра!</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="До завтра!&#10;Я принесу кофе.">До завтра!</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Just one more page,&#10;then I’ll sleep.">Just one more</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="With love,&#10;Meera">With love,</button>
-    <button type="button" lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="पाऊस आला!&#10;भजी करूया का?">पाऊस आला!</button>
-    <button type="button" lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="До зустрічі!&#10;Не забудь парасольку.">До зустрічі!</button>
-    <button type="button" lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="नमस्ते साथी,&#10;भोलि भेटौँला।">नमस्ते</button>
-    <button type="button" lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Добро утро!&#10;Кафето е готово.">Добро утро</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="पाऊस आला!&#10;भजी करूया का?">पाऊस आला!</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="До зустрічі!&#10;Не забудь парасольку.">До зустрічі!</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="नमस्ते साथी,&#10;भोलि भेटौँला।">नमस्ते</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Добро утро!&#10;Кафето е готово.">Добро утро</button>
     <button type="button" aria-pressed="false" aria-controls="specimen" data-sample="Aa Bb 123&#10;The quick brown fox jumps&#10;over the lazy dog.">Aa Bb 123</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="மாலை நேரம்&#10;ஒரு கப் தேநீர்">மாலை நேரம்</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="நாளை சந்திப்போம்!&#10;எப்போதும் போல அதே இடத்தில்.">நாளை சந்திப்போம்!</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="காலை வணக்கம்!&#10;இன்று உன் நாள்.">காலை வணக்கம்!</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="மழை வருகிறது&#10;குடை கொண்டு வா.">மழை வருகிறது</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="அன்புடன்,&#10;மீரா">அன்புடன்,</button>
+    <button type="button" hidden lang="ta" aria-pressed="false" aria-controls="specimen" data-sample="பால், பழம், பூ&#10;இன்னும் கொஞ்சம் இனிப்பு">பால், பழம், பூ</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="सुप्रभात!&#10;आज का दिन तुम्हारा है।">सुप्रभात!</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="कल मिलते हैं&#10;उसी पुरानी जगह पर।">कल मिलते हैं</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="माँ के हाथ का खाना&#10;बहुत याद आता है।">माँ के हाथ का खाना</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="जन्मदिन मुबारक!&#10;एक ख़्वाहिश माँगो।">जन्मदिन मुबारक!</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="दूध, फल और शहद&#10;थोड़ी सी मिठाई भी।">दूध, फल और शहद</button>
+    <button type="button" hidden lang="hi" aria-pressed="false" aria-controls="specimen" data-sample="ढेर सारा प्यार,&#10;मीरा">ढेर सारा प्यार,</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="শুভ সকাল!&#10;আজকের দিনটা তোমার।">শুভ সকাল!</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="কাল দেখা হবে&#10;সেই পুরোনো জায়গায়।">কাল দেখা হবে</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="বৃষ্টি পড়ছে&#10;চলো চা খাই।">বৃষ্টি পড়ছে</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="শুভ জন্মদিন!&#10;খুব ভালো থেকো।">শুভ জন্মদিন!</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="দুধ আর পাউরুটি&#10;সঙ্গে একটু মিষ্টি।">দুধ আর পাউরুটি</button>
+    <button type="button" hidden lang="bn" aria-pressed="false" aria-controls="specimen" data-sample="ভালোবাসা রইল,&#10;মীরা">ভালোবাসা রইল,</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="शुभ सकाळ!&#10;आजचा दिवस तुझा आहे.">शुभ सकाळ!</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="उद्या भेटूया&#10;नेहमीच्या जागी.">उद्या भेटूया</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="आईची आठवण&#10;आज खूप येतेय.">आईची आठवण</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="वाढदिवसाच्या शुभेच्छा!&#10;खूप मोठं स्वप्न बघ.">वाढदिवसाच्या शुभेच्छा!</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="दूध आणि फळं&#10;थोडी मिठाईसुद्धा.">दूध आणि फळं</button>
+    <button type="button" hidden lang="mr" aria-pressed="false" aria-controls="specimen" data-sample="तुझीच,&#10;मीरा">तुझीच,</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="शुभ प्रभात!&#10;आजको दिन तिम्रो हो।">शुभ प्रभात!</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="एक कप चिया&#10;सँगै पिऔँ न।">एक कप चिया</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="पानी पर्दैछ&#10;छाता लिएर आऊ।">पानी पर्दैछ</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="जन्मदिनको शुभकामना!&#10;सधैँ खुसी रहनू।">जन्मदिनको शुभकामना!</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="दूध र फलफूल&#10;अलिकति मिठाई पनि।">दूध र फलफूल</button>
+    <button type="button" hidden lang="ne" aria-pressed="false" aria-controls="specimen" data-sample="धेरै माया,&#10;मीरा">धेरै माया,</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="อรุณสวัสดิ์&#10;ขอให้วันนี้เป็นวันที่ดี">อรุณสวัสดิ์</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="ฝนตกแล้ว&#10;อย่าลืมร่มนะ">ฝนตกแล้ว</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="เย็นนี้ว่างไหม&#10;ไปกินข้าวกัน">เย็นนี้ว่างไหม</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="สุขสันต์วันเกิด&#10;ขอให้มีความสุข">สุขสันต์วันเกิด</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="นมกับขนมปัง&#10;แล้วก็ผลไม้">นมกับขนมปัง</button>
+    <button type="button" hidden lang="th" aria-pressed="false" aria-controls="specimen" data-sample="ด้วยรัก&#10;จากฉัน">ด้วยรัก</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="Доброе утро!&#10;Этот день твой.">Доброе утро!</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="С днём рождения!&#10;Загадай желание.">С днём рождения!</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="На улице дождь.&#10;Возьми зонт.">На улице дождь.</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="Ещё одна страница&#10;и спать.">Ещё одна страница</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="Хлеб и молоко&#10;и немного сладкого">Хлеб и молоко</button>
+    <button type="button" hidden lang="ru" aria-pressed="false" aria-controls="specimen" data-sample="С любовью,&#10;Мира">С любовью,</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="Доброго ранку!&#10;Сьогодні твій день.">Доброго ранку!</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="З днем народження!&#10;Загадай бажання.">З днем народження!</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="Вечірній чай&#10;на двох">Вечірній чай</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="Ще одна сторінка&#10;і спати.">Ще одна сторінка</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="Хліб і молоко&#10;та щось солоденьке">Хліб і молоко</button>
+    <button type="button" hidden lang="uk" aria-pressed="false" aria-controls="specimen" data-sample="З любов’ю,&#10;Міра">З любов’ю,</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="До утре!&#10;Ще донеса цветя.">До утре!</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Честит рожден ден!&#10;Пожелай си нещо.">Честит рожден ден!</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Навън вали.&#10;Вземи чадър.">Навън вали.</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Само още една страница&#10;и лягам да спя.">Само още една страница</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="Хляб и мляко&#10;и нещо сладко">Хляб и мляко</button>
+    <button type="button" hidden lang="bg" aria-pressed="false" aria-controls="specimen" data-sample="С обич,&#10;Мира">С обич,</button>
     </div>
     <button class="nudge more" aria-label="More examples" type="button" hidden><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
@@ -88,22 +161,29 @@ just for you.</div>
 <div id="hands" role="group" aria-label="Apply a hand"></div>
 <p class="note">Pick a shape to use that hand in your note.</p>
 </section>
-<p>A 74 KB model learns how a pen moves and changes pressure. It draws each sample in 32 steps. Some letters, marks and combinations use prepared strokes.</p>
+<p>Each seed gives you a different hand. A 72 KB model shapes the strokes and varies their pressure. Some letters, marks and combinations use prepared paths.</p>
 <p class="note">Your image stays in your browser. Saving a TTF freezes the hand with contextual alternates.</p>
-<a class="license" href="pen.html">Follow the pen</a> · <a class="license" href="languages.png" target="_blank" rel="noopener">Language samples</a> · <a class="license" href="notices.txt" target="_blank" rel="noopener">Licenses and credits</a></div></dialog>
+<a class="license" href="pen.html">Follow the pen</a> · <a class="license" href="hands.png" target="_blank" rel="noopener">Compare hands</a> · <a class="license" href="languages.png" target="_blank" rel="noopener">Language samples</a> · <a class="license" href="notices.txt" target="_blank" rel="noopener">Licenses and credits</a></div></dialog>
 <dialog id="downloads" aria-labelledby="downloadsTitle"><div class="inside"><header><h2 id="downloadsTitle">Download Tratto Display</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p>Keep the handwriting on screen, or get both starting styles.</p>
 <button class="primary wide" id="saveHand" disabled>Save this hand as TTF</button>
-<h3>Everyday and Print</h3><a class="file" href="downloads/Tratto-Display-Compact.zip" download><strong>Compact pair</strong><span>TTF + WOFF2 · 2.2 MB</span></a><a class="file" href="downloads/Tratto-Display.zip" download><strong>Full family</strong><span>Includes OTF and variable · 25.7 MB</span></a><p class="note">Open a TTF or OTF and choose Install. Use WOFF2 on websites. Enable contextual alternates for variation.</p></div></dialog>
+<h3>Everyday and Print</h3><a class="file" href="downloads/Tratto-Display-Compact.zip" download><strong>Compact pair</strong><span>TTF + WOFF2 · 2.0 MB</span></a><a class="file" href="downloads/Tratto-Display.zip" download><strong>Full family</strong><span>Includes OTF and variable · 22.7 MB</span></a><p class="note">Open a TTF or OTF and choose Install. Use WOFF2 on websites. Enable contextual alternates for variation.</p></div></dialog>
 <dialog id="custom" aria-labelledby="customTitle"><div class="inside"><header><h2 id="customTitle">Customize your hand</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><form id="tune">
 <div id="smallPreview" aria-live="off">Make it yours</div>
 <div class="rangeGroup"></div>
 <label class="field">Seed<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" id="seed" maxlength="48" autocomplete="off" required></label>
+<div id="replay" hidden><span>Reuse this seed to restore the match.</span><button type="button" id="copySeed">Copy seed</button></div>
 <button type="button" id="match" aria-expanded="false" aria-controls="matchBody">Match your handwriting</button><div id="matchBody" hidden>
-<p class="note">Describe a style or add a cropped image of dark writing on light paper. Matching is approximate and happens entirely on your device.</p>
+<p class="note">Draw a letter or digit, upload handwriting, or describe your style. Everything stays on this device.</p>
 <label class="field vertical">Description<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" type="text" id="prompt" placeholder="Neat, narrow, slightly right" maxlength="250"></label>
-<div class="field vertical"><input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" hidden id="photo" aria-label="Handwriting image" type="file" accept="image/png,image/jpeg,image/webp"><button class="secondary wide" type="button" id="chooseFile">Choose handwriting image</button><button hidden id="removeFile" type="button">Remove image</button></div>
-<label class="field" id="character" hidden>Single letter or digit, if cropped<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" type="text" id="letter" maxlength="1" placeholder="A, க, क…"></label>
-<button id="fit" type="button" class="secondary wide">Match style</button><span id="fitNote" role="status"></span></div>
+<div class="field fileActions"><button class="secondary" type="button" id="drawSample" aria-expanded="false" aria-controls="padArea">Draw a sample</button><input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" hidden id="photo" aria-label="Handwriting image" type="file" accept="image/png,image/jpeg,image/webp"><button class="secondary wide" type="button" id="chooseFile">Upload image</button></div>
+<div id="padArea" hidden>
+<canvas width="800" height="360" id="pad" aria-label="Write a letter or digit here"></canvas>
+<div class="padActions"><span>Write with a finger, mouse, or pen</span><button id="clearPad" type="button">Clear</button></div></div>
+<div class="padActions" id="fileInfo" hidden><span id="fileName"></span><button hidden id="removeFile" type="button">Remove</button></div>
+<label class="field" id="character" hidden>What did you write?<input spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" data-ms-editor="false" autocorrect="off" type="text" id="letter" aria-describedby="labelHelp" maxlength="8" placeholder="4, Aa, க, क…"></label>
+<p class="note" id="labelHelp" hidden>For a close match, enter up to eight plain letters or digits. Leave blank for a longer note.</p>
+<button id="fit" type="button" class="secondary wide">Match style</button><span id="fitNote" role="status"></span>
+<div id="pair" hidden><figure><canvas id="inputInk" width="340" height="176"></canvas><figcaption>Your sample</figcaption></figure><figure><canvas id="outputInk" width="340" height="176"></canvas><figcaption>Tratto</figcaption></figure></div></div>
 <button type="submit" class="primary wide">Apply changes</button></form></div></dialog>
 </body>
 </html>

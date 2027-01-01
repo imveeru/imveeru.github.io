@@ -114,8 +114,7 @@ page.addEventListener('keydown',e=>{if(e.key==='Escape')page.blur()});
 $('scale').oninput=setSize;
 mode.addEventListener('change',showMode);
 $('reset').addEventListener('click',()=>{
-  page.lang='';
-  page.textContent=original;
+
   mode.value=items[0].dataset.key;
   $('scale').value=100;
   showMode();
@@ -138,7 +137,7 @@ fillSliders();
 
 // The model decodes a complete TrueType font locally. Keep the same bytes for export.
 const settings=[['slant','Slant',-18,23],['width','Width',74,128],['ink','Ink',-10,15],['pressure','Pressure',0,100],['drift','Variation',10,98]];
-const sampleStyle=()=>Tratto.style('Everyday',502);
+const sampleStyle=()=>Tratto.style('Everyday',96);
 let style=sampleStyle(), current, preview, buffer, filename, candidate, previewTimer, ticket=0;
 async function draw(options,small=false){
   const id=++ticket;
@@ -176,7 +175,10 @@ $('saveHand').onclick=()=>{
   link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),20000);
 };
-$('next').onclick=()=>draw(Tratto.style(mode.value,Tratto.choose()));
+$('next').onclick=()=>{
+  previous.unshift(style);previous.length=Math.min(4,previous.length);
+  draw(fresh(mode.value,previous));
+};
 mode.addEventListener('change',()=>draw(Tratto.style(mode.value,style.seed)));
 $('reset').addEventListener('click',()=>draw(sampleStyle()));
 function refresh(){
@@ -188,7 +190,9 @@ for(const [id,label,min,max] of settings){
   row.innerHTML='<span>'+label+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'"><output></output>';
   document.querySelector('.rangeGroup').append(row);
   $(id).oninput=()=>{
+    invalidate();
     candidate[id]=Number($(id).value);
+    if(candidate.matched){$('seed').value=signature(candidate);$('copySeed').textContent='Copy seed'}
     $(id).nextElementSibling.value=$(id).value;
     refresh();
   };
@@ -196,7 +200,9 @@ for(const [id,label,min,max] of settings){
 function configure(v){
   candidate={...v};
   requestAnimationFrame(fillSliders);
-  $('seed').value=candidate.seed;
+  $('seed').value=candidate.matched?signature(candidate):candidate.seed;
+  $('replay').hidden=!candidate.matched;
+  $('copySeed').textContent='Copy seed';
   for(const [id] of settings){
     $(id).value=candidate[id];$(id).nextElementSibling.value=$(id).value;
   }
@@ -211,11 +217,20 @@ $('adjust').addEventListener('click',()=>{
 $('custom').addEventListener('close',()=>{
   clearTimeout(previewTimer);
   $('photo').value='';$('prompt').value='';$('letter').value='';$('character').hidden=true;
-  matchOpen(false);fileLabel();
+  matchOpen(false);clearInk();padMode(false);
 });
+$('copySeed').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('seed').value);
+    $('copySeed').textContent='Copied';
+  }catch{
+    $('seed').select();$('copySeed').textContent='Seed selected';
+  }
+};
 $('seed').oninput=()=>{
   if(!$('seed').value.trim())return;
-  const newStyle=Tratto.style(candidate.mode,$('seed').value);
+  invalidate();
+  const newStyle=fromSeed(candidate.mode,$('seed').value.trim());
   configure(newStyle);
 };
 $('tune').onsubmit=e=>{
@@ -224,52 +239,158 @@ $('tune').onsubmit=e=>{
   $('custom').close();
   draw(candidate);
 };
+// Fitted hands keep the original random seed plus the fine adjustments.
+// A short code in the existing Seed field can reproduce an image match.
+const knobs=[...settings,['space','Spacing',30,140]];
+function signature(v){
+  if(!/^\d{1,10}$/.test(v.seed))return v.seed;
+  const prefix=v.mode==='Print'?'P':'E';
+  return 'T7'+prefix+'.'+(+v.seed).toString(36)+'.'+knobs.map(([key,,lo])=>
+    (v[key]-lo).toString(36).padStart(2,'0')).join('');
+}
+function fromSeed(mode,value){
+  const parts=/^T7([PE])\.([a-z0-9]{1,7})\.([a-z0-9]{12})$/i.exec(value);
+  if(!parts)return Tratto.style(mode,value);
+  const v=Tratto.style(parts[1].toUpperCase()==='P'?'Print':'Everyday',parseInt(parts[2],36));
+  knobs.forEach(([key,,lo,hi],i)=>{
+    v[key]=Writer.clamp(lo+parseInt(parts[3].slice(i*2,2*i+2),36),lo,hi);
+  });
+  v.matched=true;
+  return v;
+}
+// Compare each candidate against recent hands so successive clicks explore
+// visibly different regions of the learned profile, even on short notes.
+const previous=[];
+function fresh(mode,history){
+  if(!history.length)return Tratto.style(mode,Tratto.choose());
+  let score=-1,next;
+  for(let j=0;j<9;j++){
+    const v=Tratto.style(mode,Tratto.choose());
+    const separation=Math.min(...history.map(other=>v.hand.reduce((s,x,i)=>
+      s+(Math.tanh(x)-Math.tanh(other.hand[i]))**2,0)));
+    if(separation>score){next=v;score=separation}
+  }
+  return next;
+}
 function matchOpen(open){
   $('match').setAttribute('aria-expanded',String(open));
   $('matchBody').hidden=!open;
 }
 $('match').onclick=()=>matchOpen($('matchBody').hidden);
+const pad=$('pad'),pen=pad.getContext('2d');
+let stroke=null,hasInk=false,matchId=0;
+function invalidate(){
+  matchId++;
+  $('fitNote').textContent='';
+  $('pair').hidden=true;
+  $('fit').disabled=false;
+}
 function fileLabel(){
   const file=$('photo').files[0];
-  $('character').hidden=!file;
-  $('chooseFile').textContent=file?file.name:'Choose handwriting image';
-  $('removeFile').hidden=!file;
-  if(!file)$('letter').value='';
+  const show=!!file||!$('padArea').hidden;
+  $('character').hidden=$('labelHelp').hidden=!show;
+  $('fileInfo').hidden=$('removeFile').hidden=!file;
+  $('fileName').textContent=file?.name||'';
+  if(!show)$('letter').value='';
+  invalidate();
 }
+function padMode(open){
+  if(open)$('photo').value='';
+  $('drawSample').setAttribute('aria-expanded',String(open));
+  $('padArea').hidden=!open;
+  fileLabel();
+}
+function clearInk(){
+  pen.clearRect(0,0,pad.width,pad.height);
+  stroke=null;hasInk=false;invalidate();
+}
+$('clearPad').onclick=clearInk;
+$('drawSample').onclick=()=>padMode($('padArea').hidden);
 $('chooseFile').onclick=()=>$('photo').click();
 $('removeFile').onclick=()=>{$('photo').value='';fileLabel()};
-$('photo').onchange=fileLabel;
+$('photo').onchange=()=>{if($('photo').files.length)padMode(false)};
+$('letter').oninput=$('prompt').oninput=invalidate;
+function write(e,start){
+  const rect=pad.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*pad.width/rect.width,y=(e.clientY-rect.top)*pad.height/rect.height;
+  const weight=e.pointerType==='pen'?5+21*e.pressure:13;
+  pen.strokeStyle='#151922';pen.lineWidth=weight;pen.lineCap='round';
+  pen.beginPath();pen.moveTo(start?x:stroke.x,start?y:stroke.y);pen.lineTo(x+.01,y);pen.stroke();
+  stroke={id:e.pointerId,x,y};hasInk=true;
+}
+pad.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  invalidate();pad.setPointerCapture(e.pointerId);write(e,true);
+};
+pad.onpointermove=e=>{
+  if(e.pointerId!==stroke?.id)return;
+  const points=e.getCoalescedEvents?.();
+  for(const p of points?.length?points:[e])write(p,false);
+};
+pad.onlostpointercapture=()=>{stroke=null};
+function compareImage(bitmap,v,label){
+  const a=$('inputInk').getContext('2d'),b=$('outputInk').getContext('2d');
+  function center(ctx,w,h){
+    ctx.resetTransform();ctx.clearRect(0,0,340,176);
+    const s=Math.min(310/w,154/h);
+    ctx.translate(170,88);ctx.scale(s,s);
+    ctx.fillStyle='#173f94';
+  }
+  center(a,bitmap.width,bitmap.height);
+  a.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);
+  const draw=Tratto.make(v),gs=[...label].map(c=>draw(c.codePointAt(0),0));
+  let x=0,l=Infinity,t=-Infinity,r=-Infinity,bot=Infinity;
+  for(const g of gs){
+    l=Math.min(l,x+g.box[0]);bot=Math.min(bot,g.box[1]);
+    r=Math.max(r,x+g.box[2]);t=Math.max(t,g.box[3]);x+=g.advance;
+  }
+  center(b,r-l,t-bot);b.scale(1,-1);b.translate(-(r+l)/2,-(t+bot)/2);
+  b.beginPath();for(const g of gs){traceGlyph(b,g);b.translate(g.advance,0)}
+  b.fill();$('pair').hidden=false;
+}
 $('fit').onclick=async()=>{
-  const file=$('photo').files[0], ch=$('letter').value.trim();
+  invalidate();
+  const id=matchId,file=$('photo').files[0],ch=$('letter').value.trim().normalize('NFC');
+  const drawing=!$('padArea').hidden;
   $('fit').disabled=true;
-  $('fitNote').textContent='Finding a style…';
+  $('fitNote').textContent='Finding a hand…';
   try{
     let fit;
-    if(file){
-      const bitmap=await createImageBitmap(file);
+    if(file||drawing){
+      if(drawing&&!hasInk)throw Error('Draw a sample first.');
+      const bitmap=file?await createImageBitmap(file):pad;
+      if(id!==matchId){bitmap.close?.();return}
       const scale=Math.min(1,1100/bitmap.width,800/bitmap.height);
       const canvas=document.createElement('canvas');
-      canvas.width=bitmap.width*scale;canvas.height=bitmap.height*scale;
+      canvas.width=Math.max(1,bitmap.width*scale);canvas.height=Math.max(1,bitmap.height*scale);
       const ctx=canvas.getContext('2d');
       ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
       fit=Sample.measure(canvas);
     }else fit=Sample.describe($('prompt').value);
-    const matched=Tratto.style(fit.key==='print'?'Print':'Everyday',candidate.seed);
-    for(const [id] of settings)matched[id]=fit.v[id]??matched[id];
-    if(file&&ch){
-      const simple=/^[a-zA-Z0-9]$/.test(ch);
-      if(!simple&&(!Scripts.byCode.has(ch.codePointAt(0))||!/^[\p{Letter}\p{Number}]$/u.test(ch)))
-        throw Error('Use one base letter or digit, or leave the label blank.');
-      fitCharacter(matched,ch,fit);
+    let matched,detail='Preview updated. Apply to use this hand.';
+    if((file||drawing)&&ch){
+      const result=await Matching.search(/^\d{1,10}$/.test(candidate.seed)?candidate:sampleStyle(),ch,fit,n=>{
+        if(id!==matchId||!$('custom').open)throw Error('Cancelled');
+        $('fitNote').textContent=n>1536?'Refining the closest hands…':'Comparing '+n.toLocaleString()+' hands…';
+      });
+      if(id!==matchId)return;
+      matched={...result.v};
+      compareImage(result.bitmap,matched,ch);
+      detail='Preview updated. Compared 1,536 hands and refined the closest eight.';
+    }else{
+      matched=Matching.infer(fit,candidate.seed);
+      if(file||drawing)detail='Preview updated from overall handwriting. Add a letter label for a closer match.';
     }
-    if(!$('custom').open)return;
+    if(!$('custom').open||id!==matchId)return;
+    matched.matched=true;
     configure(matched);
-    $('fitNote').textContent='Preview updated. Apply to use this hand.';
-    $('smallPreview').scrollIntoView({block:'nearest'});
+    $('fitNote').textContent=detail;
+    if($('pair').hidden)$('smallPreview').scrollIntoView({block:'nearest'});
+    else $('tune').querySelector('[type=submit]').scrollIntoView({block:'nearest'});
   }catch(err){
-    $('fitNote').textContent=err.message||'Try a clearer handwriting sample.';
-  }finally{$('fit').disabled=false}
+    if(id===matchId)$('fitNote').textContent=err.message||'Try a clearer handwriting sample.';
+  }finally{if(id===matchId)$('fit').disabled=false}
 };
 draw(style);
 
@@ -310,7 +431,7 @@ function previewSample(i){
   typing=false;
   markSample(i);
   const button=pills[i];
-  page.lang=button?.lang||'';
+  page.lang=locale;
   page.textContent=button?button.dataset.sample:original;
   if(button)reveal(button);
   else track.scrollLeft=0;
@@ -320,7 +441,7 @@ pills.forEach((button,i)=>button.onclick=()=>previewSample(i));
 page.addEventListener('input',()=>{typing=true;markSample(-1)});
 restoreText.onclick=()=>{
   if(savedText===null)return;
-  page.lang='';
+  page.lang=locale;
   page.textContent=savedText;
   savedText=null;
   restoreText.hidden=true;
@@ -336,19 +457,76 @@ $('reset').addEventListener('click',()=>{
   savedText=null;
   restoreText.hidden=true;
   typing=false;
-  markSample(-1);
+  previewSample(locale==='en'?-1:pills.findIndex(button=>localeOf(button)===locale));
   track.scrollLeft=0;
 });
-edges();
+// Keep a draft and sample selection per language for this tab only.
+const language=$('language'),languages=$('languages');
+const choices=Array.from(languages.querySelectorAll('button'));
+const drafts=new Map();
+const localeOf=button=>button.lang||'en';
+let locale='';
+function selectLanguage(code){
+  if(locale===code)return;
+  if(locale)drafts.set(locale,{text:page.innerText,savedText,typing,selected,left:track.scrollLeft});
+  locale=code;
+  const option=choices.find(btn=>btn.dataset.lang===code);
+  $('languageName').textContent=option.getAttribute('aria-label');
+  language.setAttribute('aria-label','Language, '+option.getAttribute('aria-label'));
+  for(const button of choices)button.setAttribute('aria-checked',button===option);
+  for(const pill of pills)pill.hidden=localeOf(pill)!==code;
+  page.lang=probe.lang=$('smallPreview').lang=code;
+  const draft=drafts.get(code);
+  const i=code==='en'?-1:pills.findIndex(button=>localeOf(button)===code);
+  savedText=draft?.savedText??null;
+  typing=draft?.typing??false;
+  restoreText.hidden=savedText===null;
+  page.textContent=draft?.text??pills[i]?.dataset.sample??original;
+  markSample(draft?.selected??i);
+  track.scrollLeft=draft?.left??0;
+  page.scrollTop=0;edges();setSize();
+}
+function languageMenu(open,focusTrigger=false){
+  language.setAttribute('aria-expanded',open);
+  languages.hidden=!open;
+  if(open)choices.find(btn=>btn.dataset.lang===locale).focus({preventScroll:true});
+  else if(focusTrigger)language.focus({preventScroll:true});
+}
+language.onclick=()=>languageMenu(languages.hidden);
+language.onkeydown=e=>{
+  if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();languageMenu(true)}
+};
+for(const button of choices)button.onclick=()=>{
+  selectLanguage(button.dataset.lang);
+  languageMenu(false,true);
+};
+languages.onkeydown=e=>{
+  let index=choices.indexOf(document.activeElement);
+  if(e.key==='Escape'||e.key==='Tab')return languageMenu(false,true);
+  if(e.key==='ArrowDown')index++;
+  else if(e.key==='ArrowUp')index--;
+  else if(e.key==='Home')index=0;
+  else if(e.key==='End')index=choices.length-1;
+  else if(/^[a-z]$/i.test(e.key)){
+    const match=choices.slice(index+1).concat(choices.slice(0,index+1)).find(b=>b.getAttribute('aria-label').toLowerCase().startsWith(e.key.toLowerCase()));
+    if(!match)return;
+    index=choices.indexOf(match);
+  }else return;
+  e.preventDefault();choices[(index+choices.length)%choices.length].focus();
+};
+document.addEventListener('pointerdown',e=>{if(!languages.hidden&&!e.target.closest('.language'))languageMenu(false)});
+selectLanguage('en');
+
 
 // Show six actual model samples. Choosing one applies the exact same seed
 // and pen settings to the entire note and to the user's TTF download.
-let proofLetter='க';
+let proofLetter='4';
 function resample(){
   const hands=$('hands');
   hands.replaceChildren();
+  const history=[];
   for(let j=0;j<6;j++){
-    const v=Tratto.style('Everyday',Tratto.choose());
+    const v=fresh('Everyday',history);history.push(v);
     const g=Tratto.make(v)(proofLetter.codePointAt(0),0);
     const button=document.createElement('button');
     button.type='button';

@@ -1,4 +1,4 @@
-/* Local, rule-based style matching. */
+/* On-device image analysis, style descriptions and inverse rendering. */
 const Sample=(()=>{
   const {clamp,presets}=Writer;
   function describe(text) {
@@ -9,7 +9,14 @@ const Sample=(()=>{
       has(/round|bubbl|soft|playful|friendly|cheerful/)?'round':
       has(/loose|sketch|quirk|mess|quick|scribbl|scrawl/)?'loose':
       has(/neat|school|print|small|compact|tidy|precise|simple|block/)?'print':'round';
-    const v={...presets[key]};
+    const v={...presets[key],space:key==='loose'?85:76};
+    const preferences={};
+    if(has(/round|soft|friendly|bubbl/))preferences[3]=.81;
+    if(has(/angular|sharp|pointed/))preferences[3]=-.8;
+    if(has(/long tails?|loop|flourish/)){preferences[4]=.84;preferences[7]=.74}
+    if(has(/straight stems?|no loops?|no tail/))preferences[4]=-.82;
+    if(has(/double[ ]?storey|double[ ]?story|closed 4/))preferences[5]=.87;
+    if(has(/single[ ]?storey|single[ ]?story|open 4/))preferences[5]=-.7;
     if(has(/left|backward/))v.slant=-9;
     else if(has(/upright|vertical|straight|no slant/))v.slant=0;
     else if(has(/right|slant|tilt|lean|italic/))v.slant=/(slight|subtle|gentle)/.test(s)?7:17;
@@ -17,8 +24,8 @@ const Sample=(()=>{
     else if(has(/wide letters|broad|wide(?!\s*(?:spac|gaps))|squat/))v.width=115;
     if(has(/thin|pencil|light|fine|delicate/))v.ink=-6;
     else if(has(/heavy|bold|thick|dark|marker|chunky/))v.ink=12;
-    if(has(/tight|close|compact|cramped/))v.space=-9;
-    else if(has(/airy|spaced|spacious|wide (?:gaps|spacing)|open|spread/))v.space=50;
+    if(has(/tight|close|compact|cramped/))v.space=42;
+    else if(has(/airy|spaced|spacious|wide (?:gaps|spacing)|open|spread/))v.space=117;
     if(has(/mess|bounc|energetic|wild|scribbl|uneven|expressive|rough/))v.drift=88;
     else if(has(/neat|steady|consistent|careful|even|precise|minimal|tidy/))v.drift=21;
     const angle=s.match(/(\d{1,2})\s*(degrees?|°)/);
@@ -26,7 +33,7 @@ const Sample=(()=>{
     if(has(/even pressure|monoline|even strokes/))v.pressure=0;
     else if(has(/variable pressure|expressive|taper|pressure|brush/))v.pressure=94;
     if(!count)throw Error('Try describing the slant, pen weight, spacing or style. For example, “round, light, slightly right”.');
-    return {key,v};
+    return {key,v,preferences};
   }
   const median=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:0;
   function intervals(hist,n,threshold=0) {
@@ -47,6 +54,11 @@ const Sample=(()=>{
       const b=(rgba[i*4]*3+rgba[i*4+1]*6+rgba[i*4+2])/10|0;
       luma[i]=b;bins[b]++;sum+=b;
     }
+    // Normalize light ink on dark paper before segmentation.
+    if(sum<luma.length*111){
+      for(let i=0;i<luma.length;i++)luma[i]=255-luma[i];
+      bins.reverse();sum=255*luma.length-sum;
+    }
     // Otsu threshold with protection against light paper texture.
     let count=0,part=0,best=0,t=128;
     for(let i=0;i<255;i++){
@@ -63,6 +75,22 @@ const Sample=(()=>{
       const i=y*w+x;
       if(luma[i]<=t&&luma[i]<223&&[i-1,i+1,i-w,i+w].filter(n=>luma[n]<=t).length>=2){
         bits[i]=1;rows[y]++;pixels++;
+      }
+    }
+    // Eliminate isolated camera specks before measuring the crop. Keep
+    // dots and separate crossbars even when the main nib is very broad.
+    const stack=new Int32Array(pixels),seen=new Uint8Array(w*h);
+    for(let i=0;i<bits.length;i++)if(bits[i]&&!seen[i]){
+      seen[i]=1;stack[0]=i;
+      let n=1;
+      for(let j=0;j<n;j++){
+        const k=stack[j];
+        for(const p of [k+1,k-1,k+w,k-w,k+w+1,k+w-1,k-w+1,k-w-1]){
+          if(bits[p]&&!seen[p]){seen[p]=1;stack[n++]=p}
+        }
+      }
+      if(n<Math.max(4,pixels*.0016))for(let j=0;j<n;j++){
+        const p=stack[j];bits[p]=0;rows[Math.floor(p/w)]--;pixels--;
       }
     }
     if(pixels<60||pixels>w*h*.51)throw Error('Use a closely cropped sample in dark ink on a light background.');
@@ -114,7 +142,7 @@ const Sample=(()=>{
     const spread=(sorted[Math.floor(sorted.length*.8)]-sorted[Math.floor(sorted.length*.2)])/(median(strokes)||1);
     const v={slant,pressure:clamp(Math.round(20+spread*54)||50,0,100),ink:clamp(Math.round((relInk-.105)*93),-7,15),
       width:clamp(Math.round(100+(ratio-.78)*34),82,120),
-      space:clamp(Math.round((median(spaces)/H-.085)*210),-12,55),
+      space:clamp(Math.round(67+(median(spaces)/H-.085)*240),40,124),
       drift:clamp(Math.round(32+variation*105),24,84)};
     return {w,h,bits,lines,key,v};
   }
@@ -140,30 +168,147 @@ function traceGlyph(ctx,g){
     }
 }
 
-function fitCharacter(v,ch,im){
-  let l=im.w,t=im.h,r=0,b=0;
-  for(let i=0;i<im.bits.length;i++)if(im.bits[i]){
-    let x=i%im.w,y=i/im.w|0;l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+// Compare the actual pen output, with one isotropic scale for each sample.
+// Symmetric distance to the other ink catches missing strokes and excess
+// ink. Soft overlap distinguishes different nib pressures at equal distance.
+const Matching=(()=>{
+  const {min,max,abs,round,log}=Math,{clamp}=Writer;
+  function measureInk(data,w,h){
+    const map=new Float32Array(w*h);
+    let sum=0;
+    for(let i=0;i<data.length;i++){
+      sum+=data[i];map[i]=data[i]>.26?0:6;
+    }
+    // Two sweeps of an eight-neighbour chamfer transform.
+    for(let j=0;j<2;j++){
+      if(j)map.reverse();
+      for(let i=w+1;i<map.length-1;i++){
+        map[i]=min(map[i],1+min(map[i-1],map[i-w]),1.414+min(map[i-w-1],map[i-w+1]));
+      }
+    }
+    map.reverse();
+    return {data,map,sum};
   }
-  const target=new Float32Array(256),mask=document.createElement('canvas');
-  mask.width=mask.height=16;
-  const ctx=mask.getContext('2d',{willReadFrequently:true});
-  for(let i=0;i<im.bits.length;i++)if(im.bits[i]){
-    let x=i%im.w,y=i/im.w|0;
-    const k=Math.floor((x-l)*16/(r-l+1))+16*Math.floor((y-t)*16/(b-t+1));
-    target[k]=Math.min(1,target[k]+256/((r-l+1)*(b-t+1)));
+  function distance(a,b){
+    let overlap=0,A=0,B=0;
+    for(let i=0;i<a.data.length;i++){
+      const x=a.data[i],y=b.data[i];
+      overlap+=min(x,y);
+      A+=x*b.map[i];B+=y*a.map[i];
+    }
+    return 1-2*overlap/max(1,a.sum+b.sum)+.28*(A/max(a.sum,1)+B/max(b.sum,1));
   }
-  const random=Writer.rng(Writer.hash(v.seed+ch));
-  let best=Infinity,found;
-  for(let j=0;j<999;j++){
-    const z=Tratto.initialNoise(random,.26);
-    const g=Tratto.make({...v,z})(ch.charCodeAt(0),0),[x,y,x1,y1]=g.box;
-    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,16,16);
-    ctx.scale(16/(x1-x),-16/(y1-y));ctx.translate(-x,-y1);ctx.beginPath();
-    traceGlyph(ctx,g);
-    ctx.fill();let d=ctx.getImageData(0,0,16,16).data,s=0;
-    for(let i=0;i<256;i++)s+=(target[i]-d[4*i+3]/255)**2;
-    if(s<best){best=s;found=z}
+  function crop(im){
+    let l=im.w,t=im.h,r=0,b=0;
+    for(let i=0;i<im.bits.length;i++)if(im.bits[i]){
+      const x=i%im.w,y=i/im.w|0;
+      l=min(l,x);t=min(t,y);r=max(r,x+1);b=max(b,y+1);
+    }
+    return {l,t,r,b};
   }
-  v.z=found;
-}
+  function reference(im){
+    const {l,t,r,b}=crop(im);
+    if(r-l<3||b-t<3)throw Error('Use a larger sample with clear strokes.');
+    const ratio=(r-l)/(b-t),w=round(clamp(ratio,1,4)*40),h=40;
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const bitmap=document.createElement('canvas');
+    bitmap.width=r-l;bitmap.height=b-t;
+    const out=bitmap.getContext('2d'),pixels=out.createImageData(r-l,b-t);
+    for(let y=t;y<b;y++)for(let x=l;x<r;x++){
+      pixels.data[4*((y-t)*(r-l)+x-l)+3]=im.bits[y*im.w+x]*255;
+    }
+    out.putImageData(pixels,0,0);
+    const read=()=>{
+      const img=ctx.getImageData(0,0,w,h).data,alpha=new Float32Array(w*h);
+      for(let i=0;i<alpha.length;i++)alpha[i]=img[4*i+3]/255;
+      return measureInk(alpha,w,h);
+    };
+    const scale=min((w-6)/(r-l),(h-6)/(b-t));
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bitmap,(w-(r-l)*scale)*.5,(h-(b-t)*scale)*.5,(r-l)*scale,(b-t)*scale);
+    const target=read();
+    function score(style,letters){
+      const draw=Tratto.make(style);
+      let x=0,left=Infinity,bottom=Infinity,right=-Infinity,top=-Infinity;
+      const shapes=[];
+      for(const ch of letters){
+        const g=draw(ch.codePointAt(0),0);
+        left=min(left,x+g.box[0]);bottom=min(bottom,g.box[1]);
+        right=max(right,x+g.box[2]);top=max(top,g.box[3]);
+        shapes.push([x,g]);x+=g.advance;
+      }
+      const W=right-left,H=top-bottom;
+      const s=min((w-6)/W,(h-6)/H);
+      ctx.resetTransform();ctx.clearRect(0,0,w,h);
+      ctx.setTransform(s,0,0,-s,(w-s*(left+right))/2,(h+s*(top+bottom))/2);
+      ctx.beginPath();
+      for(const [dx,g] of shapes){
+        ctx.translate(dx,0);traceGlyph(ctx,g);ctx.translate(-dx,0);
+      }
+      ctx.fill();
+      return distance(target,read())+.63*abs(log(ratio*H/W));
+    }
+    return {score,bitmap,hash:Writer.hash(target.data.map(x=>round(x*32)).join(','))};
+  }
+  // Match the whole writer, including habits and learned pen coordinates.
+  // Keep the seed intact through the second pass so the result is replayable.
+  async function search(base,label,im,progress=()=>{}){
+    const letters=[...label.normalize('NFC')];
+    if(!letters.length||letters.length>8||letters.some(c=>
+      !/^[A-Za-z0-9]$/.test(c)&&(!Scripts.byCode.has(c.codePointAt(0))||!/[\p{Letter}\p{Number}]/u.test(c))))
+      throw Error('Enter up to eight plain letters or digits without spaces. Leave the label blank for a line of text.');
+    const ref=reference(im),random=Writer.rng(ref.hash);
+    const best=[],seen=new Set();
+    let tested=0;
+    function test(v){
+      const score=ref.score(v,letters);tested++;
+      if(best.length===8&&score>=best.at(-1).score)return;
+      best.push({v,score});best.sort((a,b)=>a.score-b.score);
+      if(best.length>8)best.pop();
+    }
+    test(base);
+    const before=best[0].score;
+    const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
+    let tick=performance.now();
+    for(let j=0;j<1536;j++){
+      let seed;
+      do{seed=round((random()+1)*2147483647)}while(seen.has(seed));
+      seen.add(seed);
+      const v=Tratto.style(j%4?'Everyday':'Print',seed);
+      test(v);
+      if(performance.now()-tick>35){
+        progress(j+1);await pause();tick=performance.now();
+      }
+    }
+    // Refine aspect, ink density and pressure without changing pen lifts.
+    for(const step of [1,.5,.25]){
+      for(const {v} of best.slice()){
+        for(const [key,delta,lo,hi] of [['slant',7,-18,23],['width',14,74,128],['ink',6,-10,15],['pressure',30,0,100],['drift',20,10,98]]){
+          for(const sign of [-1,1])test({...v,[key]:clamp(round(v[key]+sign*step*delta),lo,hi)});
+        }
+      }
+      progress(tested);await pause();
+    }
+    return {...best[0],before,tested,bitmap:ref.bitmap};
+  }
+  // A sentence with no transcription provides style statistics, not
+  // letter correspondences. Find a compatible hand before fine tuning.
+  function infer(fit,seed){
+    const random=Writer.rng(Writer.hash(seed+JSON.stringify(fit))),m=fit.v;
+    let best=Infinity,style;
+    for(let j=0;j<384;j++){
+      const v=Tratto.style(fit.key==='print'?'Print':'Everyday',round((random()+1)*2147483647));
+      let score=0;
+      for(const [key,d] of [['slant',13],['width',19],['ink',10],['pressure',48],['space',43],['drift',45]]){
+        if(m[key]!=null)score+=((v[key]-m[key])/d)**2;
+      }
+      for(const [key,x] of Object.entries(fit.preferences||{}))score+=4*(Math.tanh(v.hand[key])-x)**2;
+      if(score<best){best=score;style=v}
+    }
+    for(const key of ['slant','width','ink','pressure','space','drift'])if(m[key]!=null)style[key]=m[key];
+    return style;
+  }
+  return {reference,search,infer};
+})();
