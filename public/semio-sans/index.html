@@ -24,14 +24,18 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="mark.svg?v=7" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="fonts/SemioSans.woff2?v=4.4" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 
-<script src="main.js?v=8" defer></script>
+<script src="main.js?v=9" defer></script>
 </head>
 <body class="cue">
 <header class="nav">
 <h1>Semio Sans</h1>
-<nav><button data-dialog="about">About</button><button class="primary" data-dialog="downloads">Download</button></nav>
+<nav><button data-dialog="about">About</button>
+<button type="button" class="watch" data-dialog="film" aria-label="Watch film" aria-haspopup="dialog" title="Watch film">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M9.6 7.7a.48.48 0 0 0-.73.42v7.76c0 .38.4.6.73.42l6.57-3.88a.49.49 0 0 0 0-.84Z"/></svg><span>Watch film</span>
+</button>
+<button class="primary" data-dialog="downloads">Download</button></nav>
 </header>
 <main>
 <div class="stage">
@@ -111,6 +115,25 @@ tomorrow at 9:17?</div>
   </div>
 </section>
 
+<dialog id="film" aria-label="Semio Sans. See what you mean.">
+  <div class="screen">
+    <video width="1920" height="1080" playsinline preload="none" aria-label="Semio Sans showreel" tabindex="0">
+      <source src="media/Semio-Sans.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="media/Semio-Sans.en.vtt">
+    </video>
+    <button class="close" aria-label="Close film" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="transport">
+      <button id="playFilm" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="playIcon" d="M6 3 21 12 6 21Z"/><path class="pauseIcon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+      <span class="time">0:00</span>
+      <input type="range" id="filmTime" min="0" max="30" value="0" step="0.05" aria-label="Film position">
+      <span class="duration">0:30</span>
+      <button id="soundFilm" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="soundIcon" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mutedIcon" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button id="captions" aria-label="English captions" aria-pressed="false">CC</button>
+      <button id="fullFilm" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    </div>
+    <a class="filmError" href="media/Semio-Sans.mp4" hidden>Download the film</a>
+  </div>
+</dialog>
 <dialog id="about" aria-labelledby="aboutTitle"><div class="inside"><header><h2 id="aboutTitle">About Semio Sans</h2><button class="circle close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><p>Type a note, then open <b>Auto icons</b> to try eight styles. Switch from <b>Minimal</b> to <b>Emoji only</b> and copy a line. Your words stay intact.</p>
 <p>The demo uses your local date. In other apps, choose an OpenType stylistic set from 06 to 13. Keep contextual alternates on.</p>
 <a class="license" href="notices.txt" target="_blank" rel="noopener">Licenses and credits</a></div></dialog>
